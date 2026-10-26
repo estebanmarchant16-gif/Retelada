@@ -180,3 +180,12 @@ input[type='checkbox'] { width: auto; }
   .detalle__lateral, .vista-previa { position: static; }
   .rechazo { flex-direction: column; }
 }
+
+/* Precio sugerido (núcleo 4) */
+.sugerencia { border: 1px solid var(--borde); border-left: 4px solid var(--verde); border-radius: 8px; padding: 12px 14px; background: var(--verde-claro); display: flex; flex-direction: column; gap: 6px; }
+.sugerencia p { margin: 0; }
+.sugerencia--baja { border-left-color: var(--terracota); background: #fbf1ea; }
+.sugerencia--vacia { background: var(--superficie); border-left-color: var(--borde); color: var(--tenue); font-size: 0.9rem; }
+.sugerencia__fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sugerencia__valor { font-size: 1.3rem; font-weight: 700; }
+.sugerencia__aviso { color: #8a5a00; }

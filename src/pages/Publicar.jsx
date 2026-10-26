@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { BUCKET_FOTOS, BUCKET_RESPALDOS, supabase } from '../supabase';
 import { useAuth } from '../context/AuthContext';
 import SelectorPunto from '../components/SelectorPunto';
+import SugerenciaPrecio from '../components/SugerenciaPrecio';
 import {
   CALIDADES,
   CENTRO_PILOTO,
@@ -215,6 +216,16 @@ export default function Publicar() {
                 <input type="number" step="10" min="100" value={d.precio_kg} onChange={cambiar('precio_kg')} required />
               </label>
             </div>
+            <SugerenciaPrecio
+              formato={d.formato}
+              tipo={d.tipo_textil}
+              calidad={d.calidad}
+              peso={peso}
+              temporada={d.temporada}
+              marca={d.marca_predominante}
+              precioActual={precioKg}
+              onUsar={(v) => setD((prev) => ({ ...prev, precio_kg: String(v) }))}
+            />
             <label>
               Descripción
               <textarea

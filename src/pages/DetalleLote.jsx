@@ -143,6 +143,18 @@ export default function DetalleLote() {
             )}
           </dl>
 
+          {lote.precio_sugerido_kg && (
+            <p className="chico tenue">
+              Referencia de mercado para un lote así: {clp(lote.rango_sugerido_min)} – {clp(lote.rango_sugerido_max)} por
+              kg (sugerido {clp(lote.precio_sugerido_kg)}/kg).{' '}
+              {lote.precio_kg < lote.rango_sugerido_min
+                ? 'Este lote está bajo el rango.'
+                : lote.precio_kg > lote.rango_sugerido_max
+                  ? 'Este lote está sobre el rango.'
+                  : 'Este lote está dentro del rango.'}
+            </p>
+          )}
+
           {retiro && (
             <div className="alerta alerta--info">
               <strong>Punto de retiro (solo lo ves tú):</strong>
