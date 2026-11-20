@@ -1,0 +1,69 @@
+{
+  "version": "v1-2026-10-23",
+  "algoritmo": "Ridge(alpha=0.3) sobre log(precio_kg)",
+  "intercepto": 8.102336,
+  "coef": {
+    "formato=fardo": 0.064558,
+    "formato=por_kilo": -0.064558,
+    "formato=clasificado": 0.0,
+    "tipo_textil=ropa_adulto": 0.219623,
+    "tipo_textil=ropa_infantil": 0.206579,
+    "tipo_textil=mezclilla": 0.273412,
+    "tipo_textil=retazos": -0.619086,
+    "tipo_textil=blancos_hogar": -0.245124,
+    "tipo_textil=mixto": 0.164597,
+    "calidad=crema": 0.316538,
+    "calidad=primera": 0.064567,
+    "calidad=segunda": -0.381105,
+    "temporada=verano": -0.003399,
+    "temporada=invierno": -0.103303,
+    "temporada=todo_el_anio": 0.106702,
+    "es_marca": 0.842375,
+    "log_peso": -0.050697
+  },
+  "q": 0.57468,
+  "soporte": {
+    "blancos_hogar|crema": 11,
+    "blancos_hogar|primera": 5,
+    "mezclilla|crema": 4,
+    "mezclilla|primera": 3,
+    "mezclilla|segunda": 1,
+    "mixto|crema": 7,
+    "mixto|primera": 1,
+    "mixto|segunda": 1,
+    "retazos|segunda": 2,
+    "ropa_adulto|crema": 35,
+    "ropa_adulto|primera": 42,
+    "ropa_adulto|segunda": 11,
+    "ropa_infantil|crema": 2,
+    "ropa_infantil|primera": 1,
+    "ropa_infantil|segunda": 1
+  },
+  "n_min": 3,
+  "n_alta": 10,
+  "redondeo": 50,
+  "n_entrenamiento": 127,
+  "metricas": {
+    "por_fuente": {
+      "mae_kg": 1338.802978540622,
+      "mape": 0.34651783907743844,
+      "mediana_error_pct": 0.23970745803355456
+    },
+    "base_por_fuente": {
+      "mae_kg": 1385.1181102362204,
+      "mape": 0.31339426761106265,
+      "mediana_error_pct": 0.25435540069686413
+    },
+    "aleatoria": {
+      "mae_kg": 1101.2221699596835,
+      "mape": 0.2878212548081635,
+      "mediana_error_pct": 0.17621843318892597
+    },
+    "base_aleatoria": {
+      "mae_kg": 1180.6007874015747,
+      "mape": 0.27304101916030965,
+      "mediana_error_pct": 0.18590882178804027
+    },
+    "cobertura_rango": 0.7952755905511811
+  }
+}

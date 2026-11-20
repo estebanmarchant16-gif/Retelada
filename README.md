@@ -4,9 +4,9 @@ Marketplace geolocalizado de textiles de segunda mano (fardos y lotes por kilo).
 Proyecto de Título INACAP (TIHI84).
 
 **Stack:** React 18 + Vite · Supabase (PostgreSQL + PostGIS, Auth, Storage) · Leaflet + OpenStreetMap ·
-publicación en Vercel o Netlify (gratis).
+publicación en Cloudflare Pages.
 
-## Qué funciona (v0.2)
+## Qué funciona (v0.7)
 
 | Módulo | Estado |
 |---|---|
@@ -15,24 +15,39 @@ publicación en Vercel o Netlify (gratis).
 | Publicar lote: umbral de peso por formato, 1–6 fotos (se reducen a 1600 px), atributos para el recomendador, origen con respaldo, punto de retiro en mapa | ✅ |
 | Ubicación pública desplazada 60–120 m **en el servidor**; dirección exacta en tabla privada | ✅ |
 | Búsqueda por distancia con PostGIS (`buscar_lotes`) + filtros por formato, tipo, calidad y verificación | ✅ |
-| Detalle del lote con comisión (8 %, mínimo $500) | ✅ |
+| Detalle del lote con cargo de reserva (4 %, mínimo $1.500, tope $5.000) | ✅ |
 | Mi tienda: indicadores, pausar / reactivar / retirar / renovar 72 h | ✅ |
 | Admin: aprobar y verificar / aprobar sin verificar / rechazar con motivo; verificar vendedores | ✅ |
-| Reserva con pago (Webpay), mensajes, disputas, calificaciones | ⏳ próximo avance |
-| Precio sugerido (núcleo 4) y recomendador (núcleo 3) | ⏳ próximo avance (columnas ya creadas) |
+| **Reserva del lote**: cargo calculado, crédito aplicado, código de retiro, dirección exacta al pagar, confirmar entrega, cancelar, "no concretada" | ✅ |
+| **Pago del cargo con Mercado Pago** (Checkout Pro, cuentas de prueba), con webhook firmado, consulta por API y devolución automática | ✅ integración |
+| **Tema claro / oscuro y tamaño de letra** (A− / A+), guardados en el navegador | ✅ |
+| **Mensajes** entre comprador y vendedor de una reserva pagada | ✅ |
+| **Reclamos**: el comprador reclama dentro del plazo; el admin acoge (crédito o devolución por Mercado Pago) o rechaza | ✅ |
+| **Recomendador (núcleo 3)**: ordena los lotes por afinidad con el perfil del comprador, sin filtrar | ✅ v1 |
+| **Respaldo mensual** cifrado de base de datos y archivos (GitHub Actions) | ✅ falta configurar secretos |
+| **Planes de comprador** Básico (gratis), Plus y Premium: precios y beneficios editables por el admin, pago por Mercado Pago, beneficios aplicados en la base de datos | ✅ precios por definir |
+| **Calificaciones mutuas** (RF-08): 1–5 estrellas y comentario tras el retiro, a ciegas, reputación del vendedor y perfil público | ✅ |
+| **Reportes** (RF-14, RN-03): de lotes y usuarios; 3 reportes sacan el lote del mapa; el admin descarta, retira el lote o suspende la cuenta | ✅ |
+| Anuncios segmentados | ⏳ fuera del MVP |
+| **Precio sugerido (núcleo 4)**: sugerencia por kg con rango y nivel de confianza al publicar; referencia de mercado en el detalle | ✅ v1 |
+
+> **¿Instalación desde cero?** Sigue `docs/INSTALACION.md`: la guía paso a paso completa (programas, cuentas,
+> los 11 scripts, Mercado Pago, publicación y respaldo). Lo de abajo es el resumen técnico.
 
 ## 1. Preparar Supabase (una sola vez)
 
 1. **Base de datos.** En el panel de Supabase → **SQL Editor** → *New query*:
-   pega el contenido de `supabase/01_esquema.sql` y presiona **Run**.
-   Luego, en otra *query*, `supabase/02_seguridad_y_funciones.sql` → **Run**.
-   Deben terminar con "Success. No rows returned".
+   ejecuta los scripts de `supabase/` **en orden, cada uno en su propia query**: `01_esquema.sql`,
+   `02_seguridad_y_funciones.sql`, `03_estimador_precio.sql`, `04_datos_y_modelo_v1.sql`, `05_cargo_y_credito.sql`,
+   `06_reserva_y_pago.sql`, `07_mensajes_reclamos_recomendador.sql`, `08_mercado_pago.sql`, `09_planes_nivel.sql`
+   (**solo**, en una query aparte), `10_planes.sql` y `11_calificaciones_y_reportes.sql`.
+   Deben terminar con "Success".
 2. **Correo de confirmación.** En **Authentication → Sign In / Providers → Email**:
    - Durante el desarrollo conviene **desactivar "Confirm email"**: el correo gratuito de Supabase
      envía muy pocos correos por hora y se bloquea rápido al hacer pruebas.
    - Antes de la demo final, vuelvan a activarlo.
 3. **URL del sitio.** En **Authentication → URL Configuration**:
-   - *Site URL*: `http://localhost:5173` mientras desarrollan; después, la URL de Vercel/Netlify.
+   - *Site URL*: `http://localhost:5173` mientras desarrollan; después, la URL de Cloudflare Pages.
    - *Redirect URLs*: agrega ambas (`http://localhost:5173/**` y `https://<tu-sitio>.vercel.app/**`).
 4. **Claves.** Botón **Connect** (arriba) o **Project Settings → API Keys**: copia la *Project URL*
    y la clave **publishable** (o *anon*). Nunca uses la *secret* / *service_role* en la web.
@@ -64,18 +79,142 @@ update usuario set rol = 'admin', tipo_actor = 'administracion' where email = 't
 
 Cierra sesión y vuelve a entrar: aparece el menú **Administración**.
 
-## 4. Publicar en internet (gratis)
+## 4. Publicar en internet: Cloudflare Pages
 
-### Opción A: Vercel (recomendada)
-1. Sube el proyecto a un repositorio de GitHub (sin el archivo `.env`, ya está en `.gitignore`).
-2. En <https://vercel.com> → *Add New → Project* → importa el repositorio (Vercel detecta Vite).
-3. En *Environment Variables* agrega `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY`.
-4. *Deploy*. Cada `git push` vuelve a publicar solo.
-5. Copia la URL resultante en Supabase (paso 1.3).
+Se usa **Cloudflare Pages (plan gratuito)** porque permite uso comercial. El plan Hobby de Vercel es solo para uso
+personal no comercial, y Retelada cobra un cargo por reserva.
 
-### Opción B: Netlify
-Igual que Vercel: *Add new site → Import from Git*, comando `npm run build`, carpeta `dist`, y las mismas
-variables de entorno. El archivo `public/_redirects` ya está incluido.
+1. En <https://dash.cloudflare.com> → **Workers & Pages → Create → Pages → Connect to Git** → elige `EstebanM-64/retelada`
+   (autoriza la app de Cloudflare en GitHub solo para ese repositorio).
+2. Configuración de compilación: *Framework preset* **Vite** (o **None**), comando `npm run build`, directorio de salida `dist`.
+3. *Environment variables*: `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` (los mismos valores del `.env`).
+4. **Save and Deploy**. Queda en `https://<nombre>.pages.dev`; cada push a `main` vuelve a publicar.
+5. En Supabase → Authentication → URL Configuration: cambia la *Site URL* al dominio `.pages.dev` y agrega
+   `https://<nombre>.pages.dev/**` a *Redirect URLs*.
+6. Prueba el flujo completo (registro, publicar, aprobar, mapa) y recién entonces elimina el proyecto en Vercel.
+
+Rutas de la aplicación: `public/_redirects` (`/*  /index.html  200`) hace que `/mapa`, `/mi-tienda`, etc. funcionen al
+recargar. Si Cloudflare advierte en el log un "infinite loop" por esa regla, borra el archivo: Pages ya sirve
+`index.html` para cualquier ruta cuando el sitio no tiene `404.html`.
+
+## Reserva y pago con Mercado Pago (Checkout Pro)
+
+**Por qué Mercado Pago:** credenciales de prueba inmediatas con una cuenta personal, sin contrato comercial para
+probar el flujo completo, y una sola cuenta de cobro para la plataforma (Retelada solo cobra el cargo de reserva;
+el valor del lote se paga directo al vendedor al retirar, así que no se necesita dividir pagos).
+
+**1. Base de datos:** ejecuta `supabase/06_reserva_y_pago.sql` y luego `supabase/08_mercado_pago.sql` en el SQL Editor.
+
+**2. Credenciales de Mercado Pago (ambiente de prueba):**
+- Entra a <https://www.mercadopago.cl/developers> con una cuenta de Mercado Pago → **Tus integraciones → Crear aplicación**
+  (producto: *Pagos online* → *Checkout Pro*).
+- En la aplicación, **Cuentas de prueba** → crea una cuenta **vendedor** y una **comprador** (país Chile, con saldo).
+- Entra a <https://www.mercadopago.cl/developers> **con la cuenta de prueba vendedor** (en otra ventana o navegador),
+  crea ahí una aplicación y copia su **Access Token** (empieza con `APP_USR-`). Ese es el que usa la función.
+- En esa misma aplicación → **Webhooks**: URL `https://<proyecto>.supabase.co/functions/v1/mercadopago/webhook`,
+  evento **Pagos**; copia la **clave secreta** de webhooks.
+
+**3. Edge Function `mercadopago`** (el servidor que habla con Mercado Pago; el navegador nunca ve el token):
+- Panel de Supabase → **Edge Functions → Deploy a new function → Via Editor**. Nombre exacto: `mercadopago`.
+  Pega todo `supabase/functions/mercadopago/index.ts` y presiona **Deploy**.
+- En los ajustes de la función, **desactiva "Verify JWT"** (Mercado Pago llama al webhook y al retorno sin sesión).
+- **Edge Functions → Secrets**: `SITE_URL` (dirección pública de la página, sin `/` final), `MP_ACCESS_TOKEN`
+  y `MP_WEBHOOK_SECRET`.
+- Por terminal: `npx supabase functions deploy mercadopago --no-verify-jwt` y
+  `npx supabase secrets set SITE_URL=… MP_ACCESS_TOKEN=… MP_WEBHOOK_SECRET=…`.
+- Si antes existía la función `webpay`, bórrala.
+
+**4. Probar:** entra a la página como comprador y reserva; en el checkout paga con la **cuenta de prueba comprador**
+(saldo) o con una tarjeta de prueba del país. Nombre del titular **APRO** = aprobado, **OTHE** = rechazado. Los
+números de tarjeta de prueba están en Mercado Pago Developers → *Tarjetas de prueba* (sección Chile). No se cobra
+dinero real.
+
+**5. Producción:** la cuenta real de Mercado Pago de Retelada debe estar verificada; se reemplazan `MP_ACCESS_TOKEN`
+y `MP_WEBHOOK_SECRET` por los de producción. El código no cambia. Mercado Pago cobra una comisión por cobro
+(revisar la tarifa vigente de Checkout Pro en Chile).
+
+**Cómo se mantiene la consistencia con la pasarela** (sección 5 del traspaso del informe):
+1. Cada intento de pago tiene su propia `external_reference`; el id del pago de Mercado Pago es único en la base.
+2. Nunca se confía en el aviso ni en los parámetros del retorno: el estado se lee de la API de pagos. Si la
+   pasarela no responde, la reserva queda pendiente y bloqueada hasta resolverla.
+3. Un pago aprobado se completa en diferido aunque el aviso llegue tarde (webhook, retorno, "Ya pagué, revisar" o
+   `/conciliar`). Si la reserva ya no existe, el pago llega por un monto distinto o está duplicado, se devuelve en
+   Mercado Pago con `X-Idempotency-Key` y queda registrado.
+4. `binary_mode` evita pagos "pendientes" que dejarían el lote bloqueado; las preferencias expiran a los 15 minutos.
+
+## Mensajes, reclamos y recomendador
+
+Ejecuta `supabase/07_mensajes_reclamos_recomendador.sql` en el SQL Editor (después del 06). No hay que volver a
+desplegar la Edge Function.
+
+- **Mensajes:** solo entre el comprador y el vendedor de una reserva pagada, hasta que vence el plazo de reclamo.
+  El administrador puede leerlos como evidencia de un reclamo. La pantalla se actualiza cada 10 segundos.
+- **Reclamos:** un reclamo por reserva, solo si se retiró o no se concretó (no si el comprador canceló) y dentro del
+  plazo. Si el admin lo acoge, el cargo vuelve como crédito o se devuelve por Mercado Pago; si el pago no
+  admite la devolución, el admin puede pasarla a crédito.
+- **Recomendador:** cada lote y cada comprador se representan como vectores sobre tipo de textil, tallas, calidad,
+  formato y temporada. El perfil parte de lo declarado al registrarse y suma 0,5 por cada lote reservado o retirado.
+  La afinidad es la similitud coseno ponderada (tipo ×3, tallas ×2), reducida si el precio supera el máximo declarado.
+  `buscar_lotes_recomendados` devuelve siempre todos los lotes del radio: ordena, no filtra (RN-11).
+
+## Planes de comprador (v0.6)
+
+1. SQL Editor → ejecuta **solo** `supabase/09_planes_nivel.sql` (agrega el nivel `plus`).
+2. En **otra consulta**, ejecuta `supabase/10_planes.sql`.
+3. Vuelve a desplegar la Edge Function `mercadopago` con el `index.ts` nuevo (ruta `/suscribir`). Secretos sin cambios.
+4. Administración → **Planes**: escribe el precio de Plus y de Premium. Mientras el precio esté vacío, el plan se
+   muestra como "Precio por definir" y no se puede contratar.
+
+| Beneficio (editable) | Básico | Plus | Premium | Dónde se aplica |
+|---|---|---|---|---|
+| Radio máximo de búsqueda | 5 km | 10 km | 20 km | `buscar_lotes` |
+| Reservas vigentes a la vez | 1 | 3 | 6 | `reservar_lote` |
+| Espera para ver y reservar lotes nuevos | 4 h | 1 h | 0 h | `buscar_lotes` y `reservar_lote` |
+| Precio de referencia de mercado (núcleo 4) | — | ✓ | ✓ | `v_lote`, `sugerir_precio` (columnas cerradas en la tabla) |
+| Prioridad de reclamos | 0 | 1 | 2 | orden de `reclamos_admin` |
+| Insignia visible para el vendedor | — | ✓ | ✓ | `insignias_compradores` |
+
+- Solo cuentas de **comprador** (decisión del equipo). El cargo de reserva no cambia con el plan.
+- Pago único por período (30 días), sin renovación automática. Pagar otra vez el mismo plan suma días al final;
+  subir de plan empieza de inmediato y los días del plan menor se corren para después. No se puede bajar de plan
+  mientras el superior esté vigente.
+- El plan vigente se calcula desde `suscripcion` por fecha; `/conciliar` resuelve pagos sin aviso, devuelve cobros
+  duplicados o con monto distinto y vence suscripciones (opcional: `pg_cron`, al final del script 10).
+
+## Calificaciones y reportes (v0.7)
+
+Ejecuta `supabase/11_calificaciones_y_reportes.sql` en el SQL Editor (después del 10). No hay que tocar la Edge Function.
+
+- **Calificaciones (RF-08):** comprador y vendedor se califican de 1 a 5 estrellas (comentario opcional) cuando el
+  retiro se concretó, hasta 14 días después. Una por parte, sin edición. Son **a ciegas**: cada una se publica cuando
+  ambas partes calificaron o al vencer el plazo, para evitar represalias. La reputación del vendedor aparece en el
+  detalle del lote y en su perfil público (`/vendedor/:id`); la del comprador la ve el vendedor en sus reservas.
+- **Reportes (RF-14, RN-03):** cualquier usuario activo reporta un lote o un usuario (categoría + motivo). Un comprador
+  solo se puede reportar si hubo una reserva con él. Máximo 10 reportes al día y uno pendiente por objetivo.
+  Con **3 personas distintas** reportando un lote publicado, el lote vuelve solo a revisión. En *Administración →
+  Reportes* el admin descarta (el lote vuelve al mapa), aprueba sin medidas, retira el lote o suspende la cuenta
+  (sus lotes vuelven a revisión). Una cuenta suspendida no puede publicar, reservar, calificar ni reportar.
+
+## Respaldo mensual
+
+`.github/workflows/respaldo-mensual.yml` exporta la base de datos y los archivos, los cifra y los guarda como release
+privado del repositorio, conservando 6 meses. Configuración y restauración: `docs/RESPALDO.md`.
+
+## Estimador de precio (núcleo 4)
+
+**Instalarlo en Supabase (una vez):** en el SQL Editor ejecuta `supabase/03_estimador_precio.sql` y luego
+`supabase/04_datos_y_modelo_v1.sql` (carga 130 precios de referencia y el modelo v1).
+
+**Cómo funciona:**
+- `ml/Retelada_estimador_precio.ipynb` (Colab) entrena una regresión Ridge sobre `log(precio por kg)` con
+  formato, tipo, calidad, temporada, marca y peso; la compara contra una línea base (mediana por tipo y calidad)
+  validando "dejando una importadora fuera"; calcula el rango (conformal, 80 %) y genera un SQL con los coeficientes.
+- La tabla `modelo_precio` guarda cada versión; la función `sugerir_precio` calcula la sugerencia en la base de datos.
+- Al publicar se guarda la sugerencia vigente junto al precio elegido; la vista `indicador_sugerencia` mide cuánto
+  se alejan los vendedores del sugerido.
+
+**Reentrenar:** agrega filas a `precio_referencia` (avisos con `tipo_precio = pedido`, ventas propias con
+`transaccion`), expórtala a CSV desde el Table Editor, súbela al notebook en Colab, ejecútalo y pega el SQL que genera.
 
 ## Estructura
 
@@ -83,12 +222,28 @@ variables de entorno. El archivo `public/_redirects` ya está incluido.
 supabase/
   01_esquema.sql                  tablas, tipos y restricciones (modelo de datos v3)
   02_seguridad_y_funciones.sql    RLS, triggers, crear_publicacion, buscar_lotes, vistas, Storage
+  03_estimador_precio.sql         modelo_precio, sugerir_precio, indicador_sugerencia (núcleo 4)
+  04_datos_y_modelo_v1.sql        dataset inicial de precios y modelo v1
+  05_cargo_y_credito.sql          cargo de servicio 4 % ($1.500–$5.000), crédito, estado no_concretada
+  06_reserva_y_pago.sql           reserva, retiro con código, funciones de pago idempotentes
+  07_mensajes_reclamos_recomendador.sql   mensajes, reclamos y recomendador (núcleo 3)
+  08_mercado_pago.sql             pasarela Mercado Pago: preferencias, pagos por external_reference
+  09_planes_nivel.sql             nivel 'plus' (ejecutar solo, antes del 10)
+  10_planes.sql                   planes: catálogo, pago, activación, beneficios en el servidor
+  11_calificaciones_y_reportes.sql  calificaciones mutuas a ciegas, reputación, reportes y suspensión
+  functions/mercadopago/index.ts  Edge Function: Mercado Pago (iniciar, suscribir, webhook, retorno, verificar, conciliar)
+scripts/respaldo-storage.mjs      descarga los buckets para el respaldo mensual
+.github/workflows/respaldo-mensual.yml   respaldo mensual automático
+docs/RESPALDO.md                  política de respaldo y pasos para restaurar
+ml/
+  Retelada_estimador_precio.ipynb notebook de Colab: entrenamiento, validación y exportación
+  precios_referencia_v1.csv       dataset inicial (fuentes y fechas en cada fila)
 src/
   supabase.js                     cliente de Supabase y URL de fotos
   context/AuthContext.jsx         sesión + perfil (tabla usuario)
-  lib/constantes.js               catálogos, umbrales, comisión, formatos
+  lib/constantes.js               catálogos, umbrales, cargo de reserva, formatos
   components/                     Layout, mapa, selector de punto, tarjetas, insignias
-  pages/                          Inicio, Ingresar, Registro, Mapa, DetalleLote, Publicar, MiTienda, Admin
+  pages/                          Inicio, Ingresar, Registro, Mapa, DetalleLote, Vendedor, Publicar, MiTienda, MisReservas, Planes, Admin
 ```
 
 ## Seguridad (cómo se protege cada dato)
@@ -112,3 +267,7 @@ solo nombre y verificación del vendedor (nunca correo ni teléfono).
   háganlo antes de cada demo o presentación.
 - Límites: 500 MB de base de datos, 1 GB de archivos y 5 GB de transferencia al mes. Las fotos se reducen
   antes de subirlas (~200–400 KB cada una).
+- **Para operar en serio se necesita el plan de pago de Supabase** (US$25/mes por organización): el gratuito se
+  suspende por inactividad y no tiene respaldos automáticos. Política comprometida en el informe: respaldo diario
+  del proveedor (7 días) + exportación mensual del equipo (base de datos y ambos buckets, 6 meses, cifrada, fuera
+  del proveedor). La exportación mensual está pendiente de implementar.

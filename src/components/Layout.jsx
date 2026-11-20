@@ -1,8 +1,9 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Preferencias from './Preferencias';
 
 export default function Layout() {
-  const { usuario, perfil, esVendedor, esAdmin, salir } = useAuth();
+  const { usuario, perfil, plan, esComprador, esVendedor, esAdmin, salir } = useAuth();
   const navegar = useNavigate();
 
   const cerrarSesion = async () => {
@@ -12,6 +13,9 @@ export default function Layout() {
 
   return (
     <div className="app">
+      <a href="#contenido" className="saltar">
+        Saltar al contenido
+      </a>
       <header className="cabecera">
         <div className="contenedor cabecera__fila">
           <Link to="/" className="marca">
@@ -20,6 +24,8 @@ export default function Layout() {
           </Link>
           <nav className="nav">
             <NavLink to="/mapa">Buscar lotes</NavLink>
+            {esComprador && <NavLink to="/mis-reservas">Mis reservas</NavLink>}
+            {!esVendedor && !esAdmin && <NavLink to="/planes">Planes</NavLink>}
             {esVendedor && <NavLink to="/mi-tienda">Mi tienda</NavLink>}
             {esAdmin && <NavLink to="/admin">Administración</NavLink>}
             {usuario ? (
@@ -27,6 +33,11 @@ export default function Layout() {
                 <span className="nav__usuario" title={usuario.email}>
                   {perfil?.nombre?.split(' ')[0] ?? 'Mi cuenta'}
                 </span>
+                {esComprador && plan && plan.codigo !== 'free' && (
+                  <Link to="/planes" className="insignia insignia--plan" title="Tu plan">
+                    {plan.nombre}
+                  </Link>
+                )}
                 <button className="btn btn--texto" onClick={cerrarSesion}>
                   Salir
                 </button>
@@ -39,10 +50,19 @@ export default function Layout() {
                 </Link>
               </>
             )}
+            <Preferencias />
           </nav>
         </div>
       </header>
-      <main className="principal">
+      {perfil?.estado === 'suspendido' && (
+        <div className="banner-suspendido" role="alert">
+          <div className="contenedor">
+            Tu cuenta está suspendida por un reporte. No puedes publicar, reservar, calificar ni reportar. Si crees que es un
+            error, escríbenos.
+          </div>
+        </div>
+      )}
+      <main className="principal" id="contenido">
         <Outlet />
       </main>
       <footer className="pie">

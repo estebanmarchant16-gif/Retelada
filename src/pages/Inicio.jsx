@@ -55,10 +55,14 @@ export default function Inicio() {
           <div className="panel">
             <h2>Si compras</h2>
             <ol className="pasos">
-              <li>Filtra por tipo, calidad y distancia en el mapa.</li>
-              <li>Reserva el lote completo pagando la comisión (8 %, mínimo $500).</li>
+              <li>Filtra por formato, tipo de textil, calidad y distancia en el mapa.</li>
+              <li>Reserva el lote completo pagando por Mercado Pago un cargo de $1.500 a $5.000, que se devuelve si el lote no corresponde.</li>
               <li>Recibe la dirección exacta y retira con tu código.</li>
             </ol>
+            <p className="tenue chico">
+              ¿Compras seguido? Con los planes Plus y Premium buscas más lejos, reservas varios lotes a la vez y ves
+              primero lo nuevo. <Link to="/planes">Ver planes</Link>
+            </p>
           </div>
           <div className="panel">
             <h2>Si vendes</h2>

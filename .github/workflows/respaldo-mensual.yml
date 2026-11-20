@@ -1,0 +1,89 @@
+# Respaldo mensual de Retelada: base de datos + archivos, cifrado y guardado fuera de Supabase.
+# Se guarda como un "Release" privado de este repositorio y se conservan los últimos 6 meses.
+# Secretos necesarios (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL             cadena de conexión "Session pooler" de Supabase (con la contraseña)
+#   SUPABASE_URL                https://<proyecto>.supabase.co
+#   SUPABASE_SERVICE_ROLE_KEY   llave secreta (sb_secret_… o service_role). Nunca va en la página.
+#   RESPALDO_CLAVE              frase para cifrar el respaldo. Guárdenla aparte: sin ella no se puede restaurar.
+name: Respaldo mensual
+
+on:
+  schedule:
+    - cron: '0 7 1 * *' # día 1 de cada mes, 07:00 UTC
+  workflow_dispatch: # también se puede ejecutar a mano desde la pestaña Actions
+
+permissions:
+  contents: write # para publicar y borrar los releases de respaldo
+
+concurrency: respaldo
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+      GH_TOKEN: ${{ github.token }}
+      MESES_RETENCION: 6
+    steps:
+      - name: Comprobar secretos
+        run: |
+          for s in SUPABASE_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY RESPALDO_CLAVE; do
+            if [ -z "${!s}" ]; then echo "::error::Falta el secreto $s"; exit 1; fi
+          done
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Exportar la base de datos
+        run: |
+          mkdir -p respaldo/base-de-datos
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f respaldo/base-de-datos/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f respaldo/base-de-datos/esquema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f respaldo/base-de-datos/datos.sql --use-copy --data-only
+          for f in roles esquema datos; do test -s "respaldo/base-de-datos/$f.sql" || { echo "::error::$f.sql quedó vacío"; exit 1; }; done
+          grep -q 'publicacion' respaldo/base-de-datos/esquema.sql || { echo "::error::El esquema no contiene las tablas de Retelada"; exit 1; }
+
+      - name: Descargar los archivos (fotos y respaldos de origen)
+        run: node scripts/respaldo-storage.mjs respaldo/archivos
+
+      - name: Cifrar
+        run: |
+          echo "ARCHIVO=retelada-respaldo-$(date -u +%Y-%m-%d).tar.gz.gpg" >> "$GITHUB_ENV"
+          tar -czf - respaldo | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+            --symmetric --cipher-algo AES256 -o "retelada-respaldo-$(date -u +%Y-%m-%d).tar.gz.gpg" 3<<<"$RESPALDO_CLAVE"
+          rm -rf respaldo
+
+      - name: Comprobar que el respaldo se puede abrir
+        run: |
+          gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 --decrypt "$ARCHIVO" 3<<<"$RESPALDO_CLAVE" \
+            | tar -tzf - > contenido.txt
+          grep -q 'respaldo/base-de-datos/datos.sql' contenido.txt
+          grep -q 'respaldo/archivos/resumen.json' contenido.txt
+          echo "Archivos dentro del respaldo: $(wc -l < contenido.txt)"
+
+      - name: Publicar fuera de Supabase (release privado)
+        run: |
+          gh release create "respaldo-$(date -u +%Y-%m-%d)-${{ github.run_number }}" "$ARCHIVO" \
+            --title "Respaldo $(date -u +%Y-%m-%d)" \
+            --notes "Respaldo cifrado de la base de datos y los archivos de Retelada. Para restaurar, ver docs/RESPALDO.md."
+
+      - name: Borrar respaldos de más de 6 meses
+        run: |
+          limite=$(date -u -d "-${MESES_RETENCION} months" +%Y-%m-%dT%H:%M:%SZ)
+          gh release list --limit 200 --json tagName,createdAt \
+            --jq ".[] | select(.tagName | startswith(\"respaldo-\")) | select(.createdAt < \"$limite\") | .tagName" \
+            | while read -r tag; do
+                echo "Borrando $tag"
+                gh release delete "$tag" --yes --cleanup-tag
+              done

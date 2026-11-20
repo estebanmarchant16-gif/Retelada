@@ -5,7 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Retelada: compra y venta de textiles de segunda mano por lote, cerca de ti." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="color-scheme" content="light dark" />
     <title>Retelada</title>
+    <script>
+      // Aplica el tema y el tamaño de letra guardados antes de dibujar la página (evita el parpadeo)
+      (function () {
+        var raiz = document.documentElement, tema = null, letra = null;
+        try { tema = localStorage.getItem('retelada.tema'); letra = localStorage.getItem('retelada.letra'); } catch (e) {}
+        if (tema !== 'claro' && tema !== 'oscuro') {
+          tema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+        }
+        raiz.dataset.tema = tema;
+        raiz.dataset.letra = letra === 'grande' || letra === 'muy-grande' ? letra : 'normal';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

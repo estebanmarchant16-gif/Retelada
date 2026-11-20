@@ -9,7 +9,8 @@ const TEXTO_CONFIANZA = {
 };
 
 // Núcleo 4: precio de compra sugerido por kg, calculado en la base de datos con el modelo activo
-export default function SugerenciaPrecio({ formato, tipo, calidad, peso, temporada, marca, precioActual, onUsar }) {
+// RN-10: la sugerencia es referencial y no vinculante; no se muestran advertencias que desincentiven publicar.
+export default function SugerenciaPrecio({ formato, tipo, calidad, peso, temporada, marca, onUsar }) {
   const [sug, setSug] = useState(null);
   const [cargando, setCargando] = useState(false);
   const pesoValido = peso > 0 && !validarPeso(formato, peso);
@@ -48,7 +49,6 @@ export default function SugerenciaPrecio({ formato, tipo, calidad, peso, tempora
     return cargando ? <div className="sugerencia sugerencia--vacia">Calculando precio sugerido…</div> : null;
   }
 
-  const fuera = precioActual > 0 && (precioActual < sug.min_kg || precioActual > sug.max_kg);
   return (
     <div className={`sugerencia sugerencia--${sug.confianza}`}>
       <div className="sugerencia__fila">
@@ -67,12 +67,6 @@ export default function SugerenciaPrecio({ formato, tipo, calidad, peso, tempora
         Confianza {sug.confianza}. {TEXTO_CONFIANZA[sug.confianza]} Basado en precios de compra de importadoras
         (modelo {sug.version}).
       </p>
-      {fuera && (
-        <p className="chico sugerencia__aviso">
-          Tu precio está fuera del rango habitual. Puedes mantenerlo, pero revisa que el título, la calidad y las
-          fotos lo justifiquen.
-        </p>
-      )}
     </div>
   );
 }

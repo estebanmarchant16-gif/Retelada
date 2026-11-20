@@ -78,9 +78,35 @@ export const ESTADOS_PUBLICACION = {
   eliminada: 'Retirada',
 };
 
-// RN-07: 8 % del valor del lote, mínimo $500, la paga el comprador al reservar
-export function calcularComision(montoLote) {
-  return Math.max(500, Math.round(montoLote * 0.08));
+export const ESTADOS_TRANSACCION = {
+  pendiente_pago: 'Pendiente de pago',
+  reservada: 'Reservada',
+  concretada: 'Retirada',
+  no_concretada: 'No concretada',
+  cancelada: 'Cancelada',
+  expirada: 'Expirada',
+};
+
+export const MOTIVOS_RECLAMO = {
+  no_entregado: 'No me entregaron el lote',
+  peso_no_coincide: 'El peso no coincide',
+  calidad_no_coincide: 'La calidad no coincide',
+  contenido_no_coincide: 'El contenido no coincide',
+  otro: 'Otro motivo',
+};
+
+export const ESTADOS_RECLAMO = {
+  ingresado: 'Ingresado',
+  en_revision: 'En revisión',
+  acogido: 'Acogido',
+  rechazado: 'Rechazado',
+};
+
+// RN-07: cargo de servicio = 4 % del valor del lote, mínimo $1.500 y tope $5.000,
+// pagado por el comprador al reservar. Debe coincidir con calcular_comision() en la base de datos.
+export const CARGO = { tasa: 0.04, minimo: 1500, tope: 5000 };
+export function calcularCargo(montoLote) {
+  return Math.min(CARGO.tope, Math.max(CARGO.minimo, Math.round(montoLote * CARGO.tasa)));
 }
 
 export function validarPeso(formato, pesoKg) {

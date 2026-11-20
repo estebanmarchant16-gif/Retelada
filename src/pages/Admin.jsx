@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BUCKET_RESPALDOS, supabase, urlFoto } from '../supabase';
 import { Verificado } from '../components/Insignias';
+import ReclamosAdmin from '../components/ReclamosAdmin';
+import PlanesAdmin from '../components/PlanesAdmin';
+import ReportesAdmin from '../components/ReportesAdmin';
 import { CALIDADES, FORMATOS, ORIGENES, TIPOS_ACTOR, TIPOS_TEXTIL, clp, fecha } from '../lib/constantes';
 import { mensajeError } from '../lib/errores';
 
@@ -134,6 +137,8 @@ export default function Admin() {
   const [pestana, setPestana] = useState('lotes');
   const [pendientes, setPendientes] = useState([]);
   const [vendedores, setVendedores] = useState([]);
+  const [reclamosAbiertos, setReclamosAbiertos] = useState(0);
+  const [reportesAbiertos, setReportesAbiertos] = useState(0);
   const [error, setError] = useState('');
 
   const cargarPendientes = useCallback(async () => {
@@ -158,7 +163,7 @@ export default function Admin() {
 
   useEffect(() => {
     if (pestana === 'lotes') cargarPendientes();
-    else cargarVendedores();
+    else if (pestana === 'usuarios') cargarVendedores();
   }, [pestana, cargarPendientes, cargarVendedores]);
 
   const verificarVendedor = async (id, valor) => {
@@ -174,8 +179,17 @@ export default function Admin() {
         <button role="tab" aria-selected={pestana === 'lotes'} onClick={() => setPestana('lotes')}>
           Lotes por revisar ({pendientes.length})
         </button>
+        <button role="tab" aria-selected={pestana === 'reclamos'} onClick={() => setPestana('reclamos')}>
+          Reclamos{reclamosAbiertos > 0 && ` (${reclamosAbiertos})`}
+        </button>
+        <button role="tab" aria-selected={pestana === 'reportes'} onClick={() => setPestana('reportes')}>
+          Reportes{reportesAbiertos > 0 && ` (${reportesAbiertos})`}
+        </button>
         <button role="tab" aria-selected={pestana === 'usuarios'} onClick={() => setPestana('usuarios')}>
           Vendedores
+        </button>
+        <button role="tab" aria-selected={pestana === 'planes'} onClick={() => setPestana('planes')}>
+          Planes
         </button>
       </div>
       {error && <p className="alerta alerta--error">{error}</p>}
@@ -188,6 +202,12 @@ export default function Admin() {
           ))}
         </div>
       )}
+
+      {pestana === 'reclamos' && <ReclamosAdmin onError={setError} onCantidad={setReclamosAbiertos} />}
+
+      {pestana === 'planes' && <PlanesAdmin onError={setError} />}
+
+      {pestana === 'reportes' && <ReportesAdmin onError={setError} onCantidad={setReportesAbiertos} />}
 
       {pestana === 'usuarios' && (
         <div className="tabla-lotes">

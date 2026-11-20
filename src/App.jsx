@@ -7,6 +7,10 @@ import Registro from './pages/Registro';
 import Mapa from './pages/Mapa';
 import DetalleLote from './pages/DetalleLote';
 import MiTienda from './pages/MiTienda';
+import MisReservas from './pages/MisReservas';
+import PagoResultado from './pages/PagoResultado';
+import Planes from './pages/Planes';
+import Vendedor from './pages/Vendedor';
 import Publicar from './pages/Publicar';
 import Admin from './pages/Admin';
 import NoEncontrado from './pages/NoEncontrado';
@@ -20,6 +24,17 @@ export default function App() {
         <Route path="registro" element={<Registro />} />
         <Route path="mapa" element={<Mapa />} />
         <Route path="lote/:id" element={<DetalleLote />} />
+        <Route path="pago/resultado" element={<PagoResultado />} />
+        <Route path="planes" element={<Planes />} />
+        <Route path="vendedor/:id" element={<Vendedor />} />
+        <Route
+          path="mis-reservas"
+          element={
+            <RutaProtegida rol="comprador">
+              <MisReservas />
+            </RutaProtegida>
+          }
+        />
         <Route
           path="mi-tienda"
           element={

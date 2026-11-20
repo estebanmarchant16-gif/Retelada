@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../supabase';
 import MapaLotes from '../components/MapaLotes';
 import TarjetaLote from '../components/TarjetaLote';
+import PreferenciasBusqueda from '../components/PreferenciasBusqueda';
+import { useAuth } from '../context/AuthContext';
 import { CALIDADES, CENTRO_PILOTO, FORMATOS, TIPOS_TEXTIL } from '../lib/constantes';
+import { km } from '../lib/planes';
 
 const RADIOS = [
   [1000, '1 km'],
@@ -13,6 +17,11 @@ const RADIOS = [
 ];
 
 export default function Mapa() {
+  const { usuario, esComprador, esAdmin, plan } = useAuth();
+  // Radio máximo del plan (el servidor lo aplica igual; aquí solo se muestra)
+  const radioMax = esAdmin ? null : plan?.radio_max_m ?? null;
+  const [orden, setOrden] = useState('afinidad'); // afinidad | distancia
+  const [version, setVersion] = useState(0); // cambia al guardar preferencias: vuelve a pedir los lotes
   const [lotes, setLotes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -21,27 +30,32 @@ export default function Mapa() {
   const [activo, setActivo] = useState(null);
   const [filtros, setFiltros] = useState({ formato: '', tipo: '', calidad: '', radio: 5000, soloVerificados: false });
 
-  // Búsqueda geoespacial en el servidor (PostGIS): lotes vigentes dentro del radio, ordenados por distancia
+  // Búsqueda geoespacial en el servidor (PostGIS): todos los lotes vigentes dentro del radio.
+  // Para un comprador con perfil, cada lote trae además su afinidad (recomendador, núcleo 3).
   useEffect(() => {
     let vigente = true;
     setCargando(true);
-    supabase
-      .rpc('buscar_lotes', { p_lat: centro.lat, p_lng: centro.lng, p_radio_m: filtros.radio || null })
-      .then(({ data, error: err }) => {
-        if (!vigente) return;
-        if (err) {
-          console.error(err);
-          setError('No se pudieron cargar los lotes.');
-        } else {
-          setError('');
-          setLotes(data ?? []);
-        }
-        setCargando(false);
-      });
+    (async () => {
+      const parametros = { p_lat: centro.lat, p_lng: centro.lng, p_radio_m: filtros.radio || null };
+      let { data, error: err } = await supabase.rpc('buscar_lotes_recomendados', parametros);
+      if (err) {
+        // Si el recomendador aún no está instalado en la base de datos, se usa la búsqueda por distancia
+        ({ data, error: err } = await supabase.rpc('buscar_lotes', parametros));
+      }
+      if (!vigente) return;
+      if (err) {
+        console.error(err);
+        setError('No se pudieron cargar los lotes.');
+      } else {
+        setError('');
+        setLotes(data ?? []);
+      }
+      setCargando(false);
+    })();
     return () => {
       vigente = false;
     };
-  }, [centro, filtros.radio]);
+  }, [centro, filtros.radio, usuario?.id, version]);
 
   const usarMiUbicacion = () => {
     if (!navigator.geolocation) return;
@@ -54,17 +68,21 @@ export default function Mapa() {
     );
   };
 
-  const visibles = useMemo(
-    () =>
-      lotes.filter(
-        (l) =>
-          (!filtros.formato || l.formato === filtros.formato) &&
-          (!filtros.tipo || l.tipo_textil === filtros.tipo) &&
-          (!filtros.calidad || l.calidad === filtros.calidad) &&
-          (!filtros.soloVerificados || l.verificado),
-      ),
-    [lotes, filtros],
-  );
+  // RN-11: la recomendación solo ordena. Los filtros manuales se aplican igual sobre todos los lotes.
+  const hayAfinidad = lotes.some((l) => l.afinidad != null);
+  const visibles = useMemo(() => {
+    const filtrados = lotes.filter(
+      (l) =>
+        (!filtros.formato || l.formato === filtros.formato) &&
+        (!filtros.tipo || l.tipo_textil === filtros.tipo) &&
+        (!filtros.calidad || l.calidad === filtros.calidad) &&
+        (!filtros.soloVerificados || l.verificado),
+    );
+    const porAfinidad = hayAfinidad && orden === 'afinidad';
+    return filtrados.sort((a, b) =>
+      porAfinidad ? (b.afinidad ?? 0) - (a.afinidad ?? 0) || a.distancia_m - b.distancia_m : a.distancia_m - b.distancia_m,
+    );
+  }, [lotes, filtros, orden, hayAfinidad]);
 
   const f = (campo) => (e) =>
     setFiltros({ ...filtros, [campo]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -78,7 +96,15 @@ export default function Mapa() {
         </button>
       </div>
 
+      {esComprador && <PreferenciasBusqueda onGuardado={() => setVersion((v) => v + 1)} />}
+
       <div className="filtros">
+        {hayAfinidad && (
+          <select value={orden} onChange={(e) => setOrden(e.target.value)} aria-label="Orden">
+            <option value="afinidad">Orden: recomendados para ti</option>
+            <option value="distancia">Orden: más cercanos</option>
+          </select>
+        )}
         <select value={filtros.formato} onChange={f('formato')} aria-label="Formato">
           <option value="">Todos los formatos</option>
           {Object.entries(FORMATOS).map(([v, t]) => (
@@ -108,11 +134,14 @@ export default function Mapa() {
           onChange={(e) => setFiltros({ ...filtros, radio: Number(e.target.value) })}
           aria-label="Distancia"
         >
-          {RADIOS.map(([v, t]) => (
-            <option key={v} value={v}>
-              {t}
-            </option>
-          ))}
+          {RADIOS.map(([v, t]) => {
+            const fuera = radioMax != null && v > radioMax;
+            return (
+              <option key={v} value={v} disabled={fuera}>
+                {v === 0 && radioMax != null ? `Máximo de tu plan (${km(radioMax)})` : fuera ? `${t} (mejora tu plan)` : t}
+              </option>
+            );
+          })}
         </select>
         <label className="casilla">
           <input type="checkbox" checked={filtros.soloVerificados} onChange={f('soloVerificados')} />
@@ -120,10 +149,17 @@ export default function Mapa() {
         </label>
       </div>
 
+      {!esAdmin && plan && plan.codigo !== 'premium' && (
+        <p className="tenue aviso-plan">
+          Con el plan {plan.nombre} buscas hasta {km(plan.radio_max_m)}
+          {plan.espera_nuevos_h > 0 && ` y ves los lotes nuevos ${plan.espera_nuevos_h} h después de publicados`}.{' '}
+          {!usuario || esComprador ? <Link to="/planes">Ver planes</Link> : null}
+        </p>
+      )}
       {error && <p className="alerta alerta--error">{error}</p>}
 
       <div className="mapa-y-lista">
-        <MapaLotes lotes={visibles} centro={centro} radioM={filtros.radio || null} activo={activo} />
+        <MapaLotes lotes={visibles} centro={centro} radioM={filtros.radio || radioMax} activo={activo} />
         <div className="lista-lotes">
           {cargando && <p className="tenue">Cargando lotes…</p>}
           {!cargando && visibles.length === 0 && (

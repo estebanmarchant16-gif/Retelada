@@ -13,7 +13,7 @@ import {
   TEMPORADAS,
   TIPOS_TEXTIL,
   UMBRALES,
-  calcularComision,
+  calcularCargo,
   clp,
   validarPeso,
 } from '../lib/constantes';
@@ -223,7 +223,6 @@ export default function Publicar() {
               peso={peso}
               temporada={d.temporada}
               marca={d.marca_predominante}
-              precioActual={precioKg}
               onUsar={(v) => setD((prev) => ({ ...prev, precio_kg: String(v) }))}
             />
             <label>
@@ -294,6 +293,10 @@ export default function Publicar() {
 
           <fieldset className="grupo">
             <legend>Origen</legend>
+            <p className="tenue chico">
+              Solo se aceptan textiles reutilizables. No se publican textiles sanitarios o contaminados, calzado,
+              accesorios ni materiales que no sean textiles.
+            </p>
             <label>
               ¿De dónde viene el lote?
               <select value={d.origen} onChange={cambiar('origen')}>
@@ -358,8 +361,8 @@ export default function Publicar() {
           </p>
           <p className="precio">{clp(total)}</p>
           <p className="tenue chico">
-            {peso || 0} kg × {clp(precioKg)}/kg. Recibes el valor completo: la comisión ({clp(calcularComision(total))})
-            la paga el comprador.
+            {peso || 0} kg × {clp(precioKg)}/kg. Recibes el valor completo: el cargo de reserva ({clp(calcularCargo(total))})
+            lo paga el comprador. Publicar no tiene costo.
           </p>
           {error && <p className="alerta alerta--error">{error}</p>}
           <button className="btn btn--primario btn--ancho" disabled={Boolean(progreso)}>

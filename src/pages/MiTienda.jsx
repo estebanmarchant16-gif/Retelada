@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { supabase, urlFoto } from '../supabase';
 import { useAuth } from '../context/AuthContext';
 import { EstadoLote, Verificado } from '../components/Insignias';
+import ReservasRecibidas from '../components/ReservasRecibidas';
 import { FORMATOS, HORAS_VIGENCIA, clp, fecha } from '../lib/constantes';
 import { mensajeError } from '../lib/errores';
 
@@ -78,6 +79,8 @@ export default function MiTienda() {
           <strong>{clp(valorPublicado)}</strong>
         </div>
       </div>
+
+      <ReservasRecibidas onCambio={cargar} />
 
       <h2>Mis lotes</h2>
       {cargando && <p className="tenue">Cargando…</p>}

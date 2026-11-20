@@ -25,7 +25,14 @@ export default function TarjetaLote({ lote, activa, onHover }) {
           </span>
         </div>
         <div className="tarjeta-lote__fila">
-          <Verificado si={lote.verificado} />
+          <span className="fila-insignias">
+            <Verificado si={lote.verificado} />
+            {lote.afinidad >= 0.4 && (
+              <span className="insignia insignia--afin" title="Qué tanto se parece este lote a lo que buscas y reservas">
+                Afinidad {Math.round(lote.afinidad * 100)} %
+              </span>
+            )}
+          </span>
           {lote.distancia_m != null && <span className="tenue">a {formatoDistancia(lote.distancia_m)}</span>}
         </div>
       </div>
