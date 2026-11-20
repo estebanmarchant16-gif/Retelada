@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { mensajeError } from '../lib/errores';
+import CampoClave from '../components/CampoClave';
 
 export default function Ingresar() {
   const [email, setEmail] = useState('');
@@ -9,8 +10,20 @@ export default function Ingresar() {
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [modoRecuperacion, setModoRecuperacion] = useState(false);
+  const [claveNueva, setClaveNueva] = useState('');
+  const [claveNueva2, setClaveNueva2] = useState('');
   const navegar = useNavigate();
   const { state } = useLocation();
+
+  // El link del correo de "olvidé mi contraseña" vuelve aquí con una sesión de
+  // recuperación: Supabase dispara este evento en vez de dejarte logueado normal.
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((evento) => {
+      if (evento === 'PASSWORD_RECOVERY') setModoRecuperacion(true);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
 
   const enviar = async (e) => {
     e.preventDefault();
@@ -32,6 +45,53 @@ export default function Ingresar() {
     setAviso('Te enviamos un correo para restablecer tu contraseña.');
   };
 
+  const guardarClaveNueva = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (claveNueva.length < 8) return setError('La contraseña debe tener al menos 8 caracteres.');
+    if (claveNueva !== claveNueva2) return setError('Las contraseñas no coinciden.');
+    setEnviando(true);
+    const { error: err } = await supabase.auth.updateUser({ password: claveNueva });
+    setEnviando(false);
+    if (err) return setError(mensajeError(err));
+    navegar('/mapa', { replace: true });
+  };
+
+  if (modoRecuperacion) {
+    return (
+      <div className="contenedor seccion formulario-angosto">
+        <h1>Elige tu nueva contraseña</h1>
+        <form onSubmit={guardarClaveNueva} className="formulario">
+          <label>
+            Contraseña nueva
+            <CampoClave
+              value={claveNueva}
+              onChange={(e) => setClaveNueva(e.target.value)}
+              required
+              minLength={8}
+              autoComplete="new-password"
+              autoFocus
+            />
+          </label>
+          <label>
+            Repite la contraseña nueva
+            <CampoClave
+              value={claveNueva2}
+              onChange={(e) => setClaveNueva2(e.target.value)}
+              required
+              minLength={8}
+              autoComplete="new-password"
+            />
+          </label>
+          {error && <p className="alerta alerta--error">{error}</p>}
+          <button className="btn btn--primario" disabled={enviando}>
+            {enviando ? 'Guardando…' : 'Guardar contraseña'}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div className="contenedor seccion formulario-angosto">
       <h1>Ingresar</h1>
@@ -42,8 +102,7 @@ export default function Ingresar() {
         </label>
         <label>
           Contraseña
-          <input
-            type="password"
+          <CampoClave
             value={clave}
             onChange={(e) => setClave(e.target.value)}
             required

@@ -138,6 +138,15 @@ input, select, textarea { font: inherit; padding: 9px 11px; border: 1px solid va
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--verde); outline-offset: 1px; }
 input[type='checkbox'] { width: auto; }
 .casilla { flex-direction: row !important; align-items: center; gap: 8px !important; font-weight: 400 !important; }
+.campo-clave { position: relative; display: flex; }
+.campo-clave input { padding-right: 72px; }
+.campo-clave__boton {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: auto; padding: 4px 10px; border: none; background: transparent;
+  color: var(--primario); font-size: 0.8rem; font-weight: 600; cursor: pointer; border-radius: 6px;
+}
+.campo-clave__boton:hover { background: var(--fondo); }
+.campo-clave__boton:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
 .grupo { border: 1px solid var(--borde); border-radius: var(--radio); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; background: var(--superficie); margin: 0; }
 .grupo legend { font-weight: 600; padding: 0 6px; }
 .fila-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }

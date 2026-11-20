@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { TALLAS, TERMINOS_VERSION, TIPOS_ACTOR, TIPOS_TEXTIL } from '../lib/constantes';
 import { mensajeError } from '../lib/errores';
+import CampoClave from '../components/CampoClave';
 
 export default function Registro() {
   const [rol, setRol] = useState('comprador');
@@ -129,8 +130,7 @@ export default function Registro() {
         </label>
         <label>
           Contraseña (mínimo 8 caracteres)
-          <input
-            type="password"
+          <CampoClave
             value={datos.clave}
             onChange={cambiar('clave')}
             required
