@@ -595,7 +595,3 @@ prueba**.
 - `retelada-bitacora-plataforma-web.md` — bitácora completa del desarrollo
 - `retelada-modelo-datos-revision.md` — decisiones del modelo de datos
 - `retelada-correcciones-informe.md` — **superado por este documento**
-
-##intento de prueba 1 
-
-##intento prueba 2
