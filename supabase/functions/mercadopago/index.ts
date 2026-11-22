@@ -37,6 +37,9 @@ const SITE_URL = (Deno.env.get('SITE_URL') ?? '').replace(/\/+$/, '');
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const FUNCION_URL = `${SUPABASE_URL}/functions/v1/mercadopago`;
 
+// Diagnóstico temporal: confirma que el secreto guardado coincide con el esperado, sin exponerlo.
+console.log('DEBUG TOKEN len=', TOKEN.length, 'inicio=', TOKEN.slice(0, 12), 'fin=', TOKEN.slice(-6));
+
 const db = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -72,6 +75,7 @@ async function mp(metodo: string, ruta: string, cuerpo?: unknown, extra: Record<
       signal: AbortSignal.timeout(20000),
     });
     const datos = await r.json().catch(() => null);
+    if (!r.ok) console.error('MP respondió error', metodo, ruta, r.status, datos);
     return { ok: r.ok, status: r.status, datos };
   } catch (e) {
     console.error('Mercado Pago no respondió', metodo, ruta, e);
