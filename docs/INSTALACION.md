@@ -6,7 +6,7 @@ Release del MVP: **2 de diciembre** · Presentación final: **4 de diciembre**
 Esta guía parte de **cero**: computador sin nada instalado y proyecto de Supabase vacío. Al terminar vas a tener
 la plataforma completa funcionando en tu computador y publicada en internet.
 
-> **Si ya tienes el proyecto andando** (la página en Vercel con los scripts 01 a 04 ejecutados), no necesitas
+> **Si ya tienes el proyecto andando** (la página publicada con los scripts 01 a 04 ejecutados), no necesitas
 > empezar de nuevo: salta a la **parte B** y luego sigue desde la **parte C**. Hay una consulta al inicio de la
 > parte B que te dice exactamente qué te falta.
 
@@ -425,10 +425,26 @@ Si llegara a aparecer, **detente** y avisa en el chat: esa clave no debe quedar 
 
 ---
 
-# Parte I — Publicar en internet con Cloudflare Pages (30 min)
+# Parte I — Publicar en internet con Cloudflare (30 min)
 
 **Por qué Cloudflare y no Vercel:** el plan gratuito de Vercel es solo para uso personal no comercial, y Retelada
 cobra un cargo por reserva.
+
+Hay dos caminos, los dos gratuitos. **Workers** es lo que Cloudflare recomienda hoy y lo que el repositorio trae
+configurado en `wrangler.jsonc`. **Pages** se hace entero desde el panel, sin terminal. Elige uno.
+
+## Opción A — Workers
+
+1. [dash.cloudflare.com](https://dash.cloudflare.com) → crea una cuenta gratuita.
+2. En la carpeta del proyecto, en la terminal: `npm install`.
+3. `npx wrangler login` → se abre el navegador → **Allow**.
+4. `npm run deploy`. En un minuto te da una dirección tipo `https://retelada.<algo>.workers.dev`.
+5. **Workers & Pages → retelada → Settings → Variables and Secrets**: agrega `VITE_SUPABASE_URL` y
+   `VITE_SUPABASE_KEY` con los valores de tu `.env`.
+6. Para que publique solo en cada push: **Settings → Builds → Connect**, elige `retelada`, comando de compilación
+   `npm run build`, comando de despliegue `npx wrangler deploy`.
+
+## Opción B — Pages
 
 1. [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages → Create → Pages → Connect to Git**.
 2. Autoriza GitHub con **"Only select repositories"** → elige `retelada`.
@@ -451,21 +467,21 @@ cobra un cargo por reserva.
 
 5. **Save and Deploy**. En 1 o 2 minutos te da un link tipo `https://retelada.pages.dev`.
 
+## Después, con cualquiera de las dos
+
 6. Supabase → **Authentication → URL Configuration**:
-   - **Site URL:** el link de Cloudflare.
-   - **Redirect URLs:** agrega `https://<tu-link>.pages.dev/**` (deja también `http://localhost:5173/**`).
+   - **Site URL:** la dirección nueva.
+   - **Redirect URLs:** agrégala con `/**` al final (deja también `http://localhost:5173/**`).
 
-7. Supabase → **Edge Functions → Secrets** → cambia **`SITE_URL`** al link de Cloudflare, **sin `/` al final**.
+7. Supabase → **Edge Functions → Secrets** → cambia **`SITE_URL`** a la dirección nueva, **sin `/` al final**.
 
-   > Si te saltas este paso, después de pagar el comprador vuelve a `localhost` y se queda sin ver el resultado.
+   > Si te saltas este paso, después de pagar el comprador vuelve a la dirección antigua y se queda sin ver el resultado.
 
 **Verificación:**
 
 - [ ] Abre el link **desde el celular**, inicia sesión y busca lotes.
-- [ ] Entra directo a `https://<tu-link>.pages.dev/mapa` y recarga con F5: no debe salir error 404.
+- [ ] Entra directo a `<tu-link>/mapa` y recarga con F5: no debe salir error 404.
 - [ ] Haz una reserva y paga: al terminar debe volver al link de **Cloudflare**.
-- [ ] Si en el log de compilación aparece una advertencia de **"infinite loop"** por `_redirects`, borra el archivo
-      `public/_redirects`, haz Commit & Sync y vuelve a probar.
 
 8. Avísale el link nuevo a Sebastián para el informe. Si tenías algo en Vercel, bórralo (Settings → *Delete Project*).
 
