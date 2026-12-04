@@ -7,6 +7,15 @@ const AUTH = [
   ['rate limit', 'Demasiados intentos o correos enviados. Espera unos minutos.'],
   ['Unable to validate email', 'El correo no es válido.'],
   ['Failed to fetch', 'Sin conexión con el servidor. Revisa tu internet.'],
+  // Verificación en dos pasos (TOTP)
+  ['Invalid TOTP code', 'El código no es correcto. Revisa que sea el actual: cambia cada 30 segundos.'],
+  ['invalid totp', 'El código no es correcto. Revisa que sea el actual: cambia cada 30 segundos.'],
+  ['totp code', 'El código no es correcto. Revisa que sea el actual: cambia cada 30 segundos.'],
+  ['Challenge has expired', 'El código venció. Pide uno nuevo a la aplicación e intenta otra vez.'],
+  ['MFA factor with the friendly name', 'Ya tienes una inscripción a medio terminar. Cancélala y vuelve a empezar.'],
+  ['AAL2 required', 'Necesitas completar la verificación en dos pasos para hacer esto.'],
+  ['MFA enrollment is disabled', 'La verificación en dos pasos no está habilitada en el servidor. Avísanos.'],
+  ['factor not found', 'No encontramos ese método de verificación. Vuelve a cargar la página.'],
 ];
 
 export function mensajeError(err) {

@@ -10,6 +10,7 @@ import MiTienda from './pages/MiTienda';
 import MisReservas from './pages/MisReservas';
 import PagoResultado from './pages/PagoResultado';
 import Planes from './pages/Planes';
+import Seguridad from './pages/Seguridad';
 import Terminos from './pages/Terminos';
 import Vendedor from './pages/Vendedor';
 import Publicar from './pages/Publicar';
@@ -34,6 +35,14 @@ export default function App() {
           element={
             <RutaProtegida rol="comprador">
               <MisReservas />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="seguridad"
+          element={
+            <RutaProtegida>
+              <Seguridad />
             </RutaProtegida>
           }
         />
