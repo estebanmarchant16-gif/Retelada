@@ -24,7 +24,7 @@ funcionando).
 | 3 | Mercado Pago: cuentas de prueba, Edge Function y webhook | 50 min |
 | 4 | Probar todo en local | 60 min |
 | 5 | Subir a GitHub | 10 min |
-| 6 | Cloudflare Pages (reemplaza a Vercel) | 30 min |
+| 6 | Cloudflare (reemplaza a Vercel) | 30 min |
 | 7 | Respaldo mensual | 15 min |
 | 8 | Antes del release | 30 min |
 
@@ -137,7 +137,7 @@ Supabase → **SQL Editor**. Para **cada** script de la tabla, en orden:
 
    | Nombre | Valor |
    |---|---|
-   | `SITE_URL` | La dirección pública de la página **sin `/` al final**. Por ahora `https://retelada.vercel.app`; en la fase 6 la cambias por la de Cloudflare |
+   | `SITE_URL` | La dirección pública de la página **sin `/` al final**. Si aún no publicas, deja `http://localhost:5173`; en la fase 6 la cambias por la de Cloudflare |
    | `MP_ACCESS_TOKEN` | El Access Token `APP_USR-…` del punto 3.1 |
    | `MP_WEBHOOK_SECRET` | Lo obtienes en el punto 3.3 |
 
@@ -232,9 +232,22 @@ normal y uno de incógnito) para tener dos sesiones a la vez. Con `npm run dev` 
 
 ---
 
-## Fase 6 — Cloudflare Pages (30 min)
+## Fase 6 — Cloudflare (30 min)
 
 **Por qué:** el plan gratuito de Vercel no permite uso comercial, y Retelada cobra un cargo por reserva.
+
+Elige **una** de las dos opciones. Las dos son gratuitas. Si nunca has usado la terminal, la B es más simple.
+
+### Opción A — Workers (la que Cloudflare recomienda hoy)
+
+1. **dash.cloudflare.com** → crea una cuenta gratuita.
+2. En la carpeta del proyecto: `npm install`, después `npx wrangler login` (se abre el navegador, autorizas).
+3. `npm run deploy`. Al terminar te da una dirección tipo `https://retelada.<algo>.workers.dev`.
+4. Para que publique solo en cada push: **Workers & Pages → retelada → Settings → Builds → Connect**, elige el
+   repositorio, comando de compilación `npm run build`, comando de despliegue `npx wrangler deploy`.
+5. En **Settings → Variables and Secrets** agrega `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY`.
+
+### Opción B — Pages (todo desde el panel)
 
 1. **dash.cloudflare.com** → crea una cuenta gratuita.
 2. **Workers & Pages → Create → Pages → Connect to Git** → autoriza GitHub con *Only select repositories* → `retelada`.
@@ -256,17 +269,19 @@ normal y uno de incógnito) para tener dos sesiones a la vez. Con `npm run dev` 
    > Nunca pongas aquí la clave `sb_secret_…` / `service_role`.
 
 5. **Save and Deploy**. Te da un link como `https://retelada.pages.dev`.
+
+### Después, con cualquiera de las dos
+
 6. Supabase → **Authentication → URL Configuration**:
-   - **Site URL:** el link de Cloudflare.
-   - **Redirect URLs:** agrega `https://<tu-link>.pages.dev/**` (deja `http://localhost:5173/**`).
-7. Supabase → **Edge Functions → Secrets** → cambia **`SITE_URL`** al link de Cloudflare (**sin `/` final**).
-   Si no lo cambias, después de pagar te devolverá a la página de Vercel.
+   - **Site URL:** la dirección nueva.
+   - **Redirect URLs:** agrégala con `/**` al final (deja `http://localhost:5173/**`).
+7. Supabase → **Edge Functions → Secrets** → cambia **`SITE_URL`** a la dirección nueva (**sin `/` final**).
+   Si no lo cambias, después de pagar te devolverá a la dirección antigua.
 
 **Verificación:**
 - [ ] Abre el link **desde el celular**, inicia sesión y busca lotes.
-- [ ] Entra directo a `https://<tu-link>.pages.dev/mapa` y recarga (F5): no debe salir 404.
+- [ ] Entra directo a `<tu-link>/mapa` y recarga (F5): no debe salir 404.
 - [ ] Haz una reserva y paga: al terminar debe volver al link de **Cloudflare**.
-- [ ] Si el log de compilación avisa de un **"infinite loop"** por `_redirects`, borra `public/_redirects`, haz Commit & Sync y vuelve a probar.
 
 8. Cuando todo funcione, borra el proyecto en Vercel (Settings → *Delete Project*) y **pásale el link nuevo a Sebastián**.
 
@@ -319,7 +334,7 @@ Detalle en `docs/RESPALDO.md`.
 |---|---|---|
 | Al volver de Mercado Pago: error 401 o "Missing authorization header" | "Verify JWT" está activado | Fase 3.2, punto 3 |
 | Pagué pero la reserva sigue "pendiente" | El webhook no llega | Revisa la URL del webhook (3.3) y los Logs de la función. En Mis reservas usa **"Ya pagué, revisar"** |
-| Después de pagar vuelve a Vercel o a localhost | `SITE_URL` no corresponde | Actualiza el secreto `SITE_URL` (fase 6, punto 7) |
+| Después de pagar vuelve a una dirección antigua o a localhost | `SITE_URL` no corresponde | Actualiza el secreto `SITE_URL` (fase 6, punto 7) |
 | "Falta configurar SITE_URL o MP_ACCESS_TOKEN" | Faltan secretos | Fase 3.2, punto 4 |
 | Script 10 da error de "unsafe use of new value" | Se ejecutaron 09 y 10 juntos | Ejecuta el 10 solo, en una consulta nueva |
 | "permission denied for function …" desde la página | Falta un script | Revisa con la consulta de la fase 0 |

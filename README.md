@@ -48,7 +48,7 @@ publicación en Cloudflare Pages.
    - Antes de la demo final, vuelvan a activarlo.
 3. **URL del sitio.** En **Authentication → URL Configuration**:
    - *Site URL*: `http://localhost:5173` mientras desarrollan; después, la URL de Cloudflare Pages.
-   - *Redirect URLs*: agrega ambas (`http://localhost:5173/**` y `https://<tu-sitio>.vercel.app/**`).
+   - *Redirect URLs*: agrega ambas (`http://localhost:5173/**` y la dirección pública del sitio con `/**` al final).
 4. **Claves.** Botón **Connect** (arriba) o **Project Settings → API Keys**: copia la *Project URL*
    y la clave **publishable** (o *anon*). Nunca uses la *secret* / *service_role* en la web.
 
@@ -79,23 +79,45 @@ update usuario set rol = 'admin', tipo_actor = 'administracion' where email = 't
 
 Cierra sesión y vuelve a entrar: aparece el menú **Administración**.
 
-## 4. Publicar en internet: Cloudflare Pages
+## 4. Publicar en internet: Cloudflare
 
-Se usa **Cloudflare Pages (plan gratuito)** porque permite uso comercial. El plan Hobby de Vercel es solo para uso
+Se usa **Cloudflare (plan gratuito)** porque permite uso comercial. El plan Hobby de Vercel es solo para uso
 personal no comercial, y Retelada cobra un cargo por reserva.
 
-1. En <https://dash.cloudflare.com> → **Workers & Pages → Create → Pages → Connect to Git** → elige `EstebanM-64/retelada`
-   (autoriza la app de Cloudflare en GitHub solo para ese repositorio).
-2. Configuración de compilación: *Framework preset* **Vite** (o **None**), comando `npm run build`, directorio de salida `dist`.
-3. *Environment variables*: `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` (los mismos valores del `.env`).
-4. **Save and Deploy**. Queda en `https://<nombre>.pages.dev`; cada push a `main` vuelve a publicar.
-5. En Supabase → Authentication → URL Configuration: cambia la *Site URL* al dominio `.pages.dev` y agrega
-   `https://<nombre>.pages.dev/**` a *Redirect URLs*.
-6. Prueba el flujo completo (registro, publicar, aprobar, mapa) y recién entonces elimina el proyecto en Vercel.
+Hay dos formas, las dos gratuitas. **Workers** es la que Cloudflare recomienda hoy para sitios nuevos y la que este
+repositorio trae configurada en `wrangler.jsonc`. **Pages** sigue funcionando y se configura entera desde el panel.
 
-Rutas de la aplicación: `public/_redirects` (`/*  /index.html  200`) hace que `/mapa`, `/mi-tienda`, etc. funcionen al
-recargar. Si Cloudflare advierte en el log un "infinite loop" por esa regla, borra el archivo: Pages ya sirve
-`index.html` para cualquier ruta cuando el sitio no tiene `404.html`.
+### Opción A — Workers (recomendada)
+
+1. Instala las dependencias (`npm install`) e inicia sesión una vez con `npx wrangler login`.
+2. Publica con `npm run deploy`. Queda en `https://retelada.<tu-subdominio>.workers.dev`.
+3. Para publicar en cada push: **Workers & Pages → el Worker → Settings → Builds → Connect**, elige
+   `EstebanM-64/retelada`, comando de compilación `npm run build` y comando de despliegue `npx wrangler deploy`.
+4. Variables del proyecto: `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY` (los mismos valores del `.env`). Se leen al
+   compilar, así que hay que volver a publicar si cambian.
+
+### Opción B — Pages
+
+1. En <https://dash.cloudflare.com> → **Workers & Pages → Create → Pages → Connect to Git** → elige
+   `EstebanM-64/retelada` (autoriza la app de Cloudflare en GitHub solo para ese repositorio).
+2. Configuración de compilación: *Framework preset* **Vite**, comando `npm run build`, directorio de salida `dist`.
+3. *Environment variables*: `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY`.
+4. **Save and Deploy**. Queda en `https://<nombre>.pages.dev`; cada push a `main` vuelve a publicar.
+
+### Después de publicar, con cualquiera de las dos
+
+1. Supabase → **Authentication → URL Configuration**: cambia la *Site URL* a la dirección nueva y agrégala con
+   `/**` al final en *Redirect URLs* (deja `http://localhost:5173/**`).
+2. Supabase → **Edge Functions → Secrets** → cambia **`SITE_URL`** a la dirección nueva, **sin `/` al final**. Si no,
+   después de pagar el comprador vuelve a la dirección antigua.
+3. Prueba el flujo completo (registro, publicar, aprobar, mapa, reserva y pago) y recién entonces elimina el proyecto
+   en Vercel.
+
+**Rutas de la aplicación.** `/mapa`, `/mi-tienda` o `/lote/<id>` tienen que funcionar al entrar directo o al recargar,
+aunque no exista un archivo con ese nombre. En Workers lo resuelve `not_found_handling: "single-page-application"` en
+`wrangler.jsonc`. En Pages es automático: al no haber un `404.html` en la raíz, Pages sirve `index.html` para cualquier
+ruta que no sea un archivo. Por eso ya no existe `public/_redirects`, que además provocaba una advertencia de
+*infinite loop* en el log de compilación.
 
 ## Reserva y pago con Mercado Pago (Checkout Pro)
 
