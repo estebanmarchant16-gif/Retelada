@@ -367,3 +367,11 @@ input[type='checkbox'] { width: auto; }
 .legal__indice { margin: 20px 0 8px; padding: 14px 18px; border: 1px solid var(--borde); border-radius: 8px; font-size: 0.92rem; }
 .legal__indice ol { margin: 0; }
 .pie__fila { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
+
+/* Verificación en dos pasos */
+.campo-codigo { font-size: 1.4rem; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
+.pasos-mfa { padding-left: 22px; }
+.pasos-mfa li { margin: 0 0 14px; line-height: 1.55; }
+.mfa-qr { margin: 10px 0; padding: 12px; display: inline-block; background: #fff; border: 1px solid var(--borde); border-radius: 8px; }
+.mfa-qr img { display: block; width: 200px; height: 200px; }
+.mfa-secreto { letter-spacing: 0.12em; word-break: break-all; }

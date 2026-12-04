@@ -30,9 +30,9 @@ export default function Layout() {
             {esAdmin && <NavLink to="/admin">Administración</NavLink>}
             {usuario ? (
               <>
-                <span className="nav__usuario" title={usuario.email}>
+                <Link to="/seguridad" className="nav__usuario" title={`${usuario.email} · Seguridad de la cuenta`}>
                   {perfil?.nombre?.split(' ')[0] ?? 'Mi cuenta'}
-                </span>
+                </Link>
                 {esComprador && plan && plan.codigo !== 'free' && (
                   <Link to="/planes" className="insignia insignia--plan" title="Tu plan">
                     {plan.nombre}

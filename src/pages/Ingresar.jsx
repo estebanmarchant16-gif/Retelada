@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { mensajeError } from '../lib/errores';
+import { listarFactores, nivelAuth } from '../lib/mfa';
+import { useAuth } from '../context/AuthContext';
 import CampoClave from '../components/CampoClave';
+import CodigoMFA from '../components/CodigoMFA';
 
 export default function Ingresar() {
   const [email, setEmail] = useState('');
@@ -13,8 +16,23 @@ export default function Ingresar() {
   const [modoRecuperacion, setModoRecuperacion] = useState(false);
   const [claveNueva, setClaveNueva] = useState('');
   const [claveNueva2, setClaveNueva2] = useState('');
+  // Segundo factor: id del factor a verificar, cuando la sesión quedó en aal1
+  const [factorMFA, setFactorMFA] = useState(null);
   const navegar = useNavigate();
   const { state } = useLocation();
+  const { recargarNivelAuth } = useAuth();
+
+  const destino = state?.desde ?? '/mapa';
+
+  // Deja la sesión en aal2 si hace falta: devuelve true cuando ya se puede pasar.
+  const resolverSegundoFactor = async () => {
+    const nivel = await nivelAuth();
+    if (!nivel.pendiente) return true;
+    const { verificados } = await listarFactores();
+    if (!verificados.length) return true; // nada que verificar
+    setFactorMFA(verificados[0].id);
+    return false;
+  };
 
   // El link del correo de "olvidé mi contraseña" vuelve aquí con una sesión de
   // recuperación: Supabase dispara este evento en vez de dejarte logueado normal.
@@ -30,9 +48,37 @@ export default function Ingresar() {
     setError('');
     setEnviando(true);
     const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password: clave });
-    setEnviando(false);
-    if (err) return setError(mensajeError(err));
-    navegar(state?.desde ?? '/mapa', { replace: true });
+    if (err) {
+      setEnviando(false);
+      return setError(mensajeError(err));
+    }
+    setClave('');
+    try {
+      const listo = await resolverSegundoFactor();
+      setEnviando(false);
+      if (listo) navegar(destino, { replace: true });
+    } catch (e) {
+      setEnviando(false);
+      setError(mensajeError(e));
+    }
+  };
+
+  // Si llegamos aquí redirigidos por una sesión a medio autenticar, pedimos
+  // el código de una vez, sin volver a pedir la contraseña.
+  useEffect(() => {
+    resolverSegundoFactor().catch(() => null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const alVerificarMFA = async () => {
+    await recargarNivelAuth();
+    navegar(destino, { replace: true });
+  };
+
+  const salirDelDesafio = async () => {
+    await supabase.auth.signOut();
+    setFactorMFA(null);
+    setError('');
   };
 
   const recuperar = async () => {
@@ -56,6 +102,22 @@ export default function Ingresar() {
     if (err) return setError(mensajeError(err));
     navegar('/mapa', { replace: true });
   };
+
+  if (factorMFA && !modoRecuperacion) {
+    return (
+      <div className="contenedor seccion formulario-angosto">
+        <h1>Verificación en dos pasos</h1>
+        <p>Abre tu aplicación de autenticación y escribe el código de 6 dígitos que muestra para Retelada.</p>
+        <CodigoMFA idFactor={factorMFA} textoBoton="Ingresar" onVerificado={alVerificarMFA} autoFocus />
+        <button type="button" className="btn btn--texto" onClick={salirDelDesafio}>
+          Usar otra cuenta
+        </button>
+        <p className="nota">
+          ¿Perdiste el acceso a la aplicación? Escríbenos desde el correo de tu cuenta y te ayudamos a recuperarla.
+        </p>
+      </div>
+    );
+  }
 
   if (modoRecuperacion) {
     return (
