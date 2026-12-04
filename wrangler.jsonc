@@ -1,0 +1,29 @@
+// Configuración para publicar Retelada en Cloudflare Workers (static assets).
+//
+// Retelada es un sitio estático: todo el backend vive en Supabase (base de
+// datos, Auth y Edge Functions), así que aquí no hay código de Worker, solo
+// los archivos que produce "npm run build".
+//
+// Publicar a mano:   npm run deploy
+// Publicar en cada push: conecta el repositorio en Workers & Pages → Builds,
+//   con "npm run build" como comando de compilación y "npx wrangler deploy"
+//   como comando de despliegue.
+//
+// Las variables VITE_SUPABASE_URL y VITE_SUPABASE_KEY se leen en tiempo de
+// compilación, no en ejecución: van en el .env local y en las variables del
+// proyecto en Cloudflare. Nunca la clave secreta ni la service_role.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "retelada",
+  "compatibility_date": "2026-12-04",
+  "assets": {
+    "directory": "./dist/",
+    // Sirve index.html en cualquier ruta que no sea un archivo: así /mapa,
+    // /mi-tienda o /lote/<id> funcionan al entrar directo o al recargar.
+    // Reemplaza lo que hacía public/_redirects en Vercel.
+    "not_found_handling": "single-page-application"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
