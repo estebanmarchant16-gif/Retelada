@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { supabase } from '../supabase';
+import { nivelAuth } from '../lib/mfa';
 
 const AuthContext = createContext(null);
 
@@ -10,6 +11,15 @@ export function AuthProvider({ children }) {
   const [perfilDe, setPerfilDe] = useState(null); // uid del perfil ya cargado
   const [planes, setPlanes] = useState([]); // catálogo de planes (tabla plan)
   const [miPlan, setMiPlan] = useState(null); // resultado de mi_plan(): plan vigente, vencimiento, reservas en uso
+  // Nivel de autenticación (MFA). 'pendiente' = hay sesión, pero falta el segundo factor.
+  const [nivel, setNivel] = useState({ actual: null, alcanzable: null, pendiente: false, activo: false });
+  const [nivelDe, setNivelDe] = useState(null); // uid cuyo nivel ya se consultó
+
+  const recargarNivelAuth = useCallback(async () => {
+    const n = await nivelAuth();
+    setNivel(n);
+    return n;
+  }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -21,6 +31,23 @@ export function AuthProvider({ children }) {
     });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  // El nivel se consulta por usuario: al ingresar, al verificar el segundo
+  // factor y al inscribirlo o quitarlo (esas tres recargan a mano).
+  useEffect(() => {
+    if (!usuario) {
+      setNivel({ actual: null, alcanzable: null, pendiente: false, activo: false });
+      setNivelDe(null);
+      return;
+    }
+    let vigente = true;
+    recargarNivelAuth().then(() => {
+      if (vigente) setNivelDe(usuario.id);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [usuario, recargarNivelAuth]);
 
   // Catálogo de planes y plan vigente. Si la base de datos aún no tiene los planes (script 10),
   // queda vacío y la página funciona como antes.
@@ -62,7 +89,13 @@ export function AuthProvider({ children }) {
     perfil,
     planes,
     plan,
-    cargando: cargandoSesion || (usuario != null && perfilDe !== usuario.id),
+    cargando:
+      cargandoSesion ||
+      (usuario != null && (perfilDe !== usuario.id || nivelDe !== usuario.id)),
+    // MFA: 'mfaPendiente' bloquea las rutas protegidas hasta superar el segundo factor
+    mfaPendiente: nivel.pendiente,
+    mfaActivo: nivel.activo,
+    recargarNivelAuth,
     esComprador: perfil?.rol === 'comprador',
     esVendedor: perfil?.rol === 'vendedor',
     esAdmin: perfil?.rol === 'admin',
