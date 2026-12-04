@@ -375,3 +375,6 @@ input[type='checkbox'] { width: auto; }
 .mfa-qr { margin: 10px 0; padding: 12px; display: inline-block; background: #fff; border: 1px solid var(--borde); border-radius: 8px; }
 .mfa-qr img { display: block; width: 200px; height: 200px; }
 .mfa-secreto { letter-spacing: 0.12em; word-break: break-all; }
+
+/* Captcha */
+.captcha { min-height: 65px; margin: 4px 0; }

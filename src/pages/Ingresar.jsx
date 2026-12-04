@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { mensajeError } from '../lib/errores';
@@ -6,6 +6,7 @@ import { listarFactores, nivelAuth } from '../lib/mfa';
 import { useAuth } from '../context/AuthContext';
 import CampoClave from '../components/CampoClave';
 import CodigoMFA from '../components/CodigoMFA';
+import Captcha, { captchaActivo } from '../components/Captcha';
 
 export default function Ingresar() {
   const [email, setEmail] = useState('');
@@ -18,6 +19,8 @@ export default function Ingresar() {
   const [claveNueva2, setClaveNueva2] = useState('');
   // Segundo factor: id del factor a verificar, cuando la sesión quedó en aal1
   const [factorMFA, setFactorMFA] = useState(null);
+  const [captcha, setCaptcha] = useState(null);
+  const refCaptcha = useRef(null);
   const navegar = useNavigate();
   const { state } = useLocation();
   const { recargarNivelAuth } = useAuth();
@@ -46,8 +49,15 @@ export default function Ingresar() {
   const enviar = async (e) => {
     e.preventDefault();
     setError('');
+    if (captchaActivo && !captcha) return setError('Espera a que termine la verificación de seguridad.');
     setEnviando(true);
-    const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password: clave });
+    const { error: err } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password: clave,
+      options: { captchaToken: captcha ?? undefined },
+    });
+    // El token del captcha es de un solo uso
+    refCaptcha.current?.reiniciar();
     if (err) {
       setEnviando(false);
       return setError(mensajeError(err));
@@ -84,9 +94,12 @@ export default function Ingresar() {
   const recuperar = async () => {
     setError('');
     if (!email) return setError('Escribe tu correo y vuelve a presionar "Olvidé mi contraseña".');
+    if (captchaActivo && !captcha) return setError('Espera a que termine la verificación de seguridad.');
     const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/ingresar`,
+      captchaToken: captcha ?? undefined,
     });
+    refCaptcha.current?.reiniciar();
     if (err) return setError(mensajeError(err));
     setAviso('Te enviamos un correo para restablecer tu contraseña.');
   };
@@ -171,6 +184,7 @@ export default function Ingresar() {
             autoComplete="current-password"
           />
         </label>
+        <Captcha ref={refCaptcha} onToken={setCaptcha} />
         {error && <p className="alerta alerta--error">{error}</p>}
         {aviso && <p className="alerta alerta--ok">{aviso}</p>}
         <button className="btn btn--primario" disabled={enviando}>

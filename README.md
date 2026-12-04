@@ -103,6 +103,27 @@ Rutas de la aplicación: `public/_redirects` (`/*  /index.html  200`) hace que `
 funcionen al entrar directo o al recargar. Si el log de compilación advierte de un *infinite loop* por esa regla, es
 una advertencia y no un error: Pages sirve igual `index.html` para cualquier ruta cuando el sitio no tiene `404.html`.
 
+## 5. Captcha en los formularios de cuenta (Cloudflare Turnstile)
+
+Protege registro, ingreso y recuperación de contraseña contra registros automatizados. Supabase valida el token en
+el servidor, así que no basta con quitar el widget del navegador para saltárselo.
+
+1. En <https://dash.cloudflare.com> → **Turnstile → Add widget manually**. Nombre: `Retelada`. Modo: **Managed**.
+2. En *Hostnames* agrega `retelada.pages.dev`. **Agrega también `pages.dev`** si quieres que el captcha funcione en
+   los despliegues de vista previa, que viven en subdominios como `a1b2c3d4.retelada.pages.dev`: Turnstile valida el
+   nombre de host, y un hostname que no esté en la lista hace fallar la verificación. `localhost` ya está permitido.
+3. Copia las dos claves. La **site key** es pública y va en el código; la **secret key** no sale de Supabase.
+4. Supabase → **Authentication → Attack Protection** → activa *Enable CAPTCHA protection*, elige
+   **Turnstile by Cloudflare** y pega la secret key.
+5. Cloudflare Pages → el proyecto → **Settings → Variables and secrets** → agrega `VITE_TURNSTILE_SITE_KEY` con la
+   site key, y vuelve a desplegar (las variables se leen al compilar).
+6. En local, agrega la misma variable a tu `.env`. Para probar sin depender de la red, Cloudflare publica una clave
+   que siempre aprueba: `1x00000000000000000000AA`.
+
+Si `VITE_TURNSTILE_SITE_KEY` queda vacía, el widget no se dibuja y los formularios no envían token. Eso sirve para
+desarrollo, pero si el captcha está activado en Supabase las llamadas serán rechazadas: o se configuran ambos lados,
+o ninguno.
+
 ## Reserva y pago con Mercado Pago (Checkout Pro)
 
 **Por qué Mercado Pago:** credenciales de prueba inmediatas con una cuenta personal, sin contrato comercial para

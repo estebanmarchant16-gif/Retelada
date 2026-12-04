@@ -471,6 +471,41 @@ cobra un cargo por reserva. Cloudflare Pages es además el servicio declarado en
 
 ---
 
+# Parte I.2 — Captcha en los formularios de cuenta (15 min)
+
+**Por qué:** sin captcha, cualquiera puede crear cuentas de forma automatizada contra la API de Supabase, sin
+siquiera abrir la página.
+
+1. [dash.cloudflare.com](https://dash.cloudflare.com) → **Turnstile** (en el menú, bajo *Application security*) →
+   **Add widget manually**.
+2. Nombre: `Retelada`. **Widget Mode: Managed**.
+3. **Hostnames:** agrega `retelada.pages.dev` y además `pages.dev`. El segundo es para que el captcha también
+   funcione en los despliegues de vista previa, que usan subdominios con un código delante. Si falta, el captcha
+   falla en las vistas previas aunque funcione en producción. `localhost` viene permitido de fábrica.
+4. Al crear el widget te muestra dos claves:
+
+   | Clave | Dónde va | ¿Es secreta? |
+   |---|---|---|
+   | **Site key** | Variable `VITE_TURNSTILE_SITE_KEY` en Cloudflare Pages y en tu `.env` | No. Viaja en el JavaScript |
+   | **Secret key** | Supabase → Authentication → Attack Protection | **Sí.** Nunca en el repositorio |
+
+5. Supabase → **Authentication → Attack Protection** → activa **Enable CAPTCHA protection**, proveedor
+   **Turnstile by Cloudflare**, y pega la *secret key*. Guarda.
+6. Cloudflare Pages → proyecto `retelada` → **Settings → Variables and secrets** → agrega
+   `VITE_TURNSTILE_SITE_KEY` con la *site key*.
+7. **Vuelve a desplegar** (Deployments → *Retry deployment* en el último, o haz cualquier push). Las variables se
+   leen al compilar: si no redespliegas, el sitio sigue sin captcha.
+
+**Verificación:**
+
+- [ ] Abre `/registro`: debe aparecer el recuadro de verificación sobre el botón de crear cuenta.
+- [ ] Crea una cuenta de prueba: debe funcionar igual que antes.
+- [ ] Entra a `/ingresar` y comprueba que el recuadro también aparece ahí.
+- [ ] Si sale "No pudimos verificar que eres una persona", revisa que la *secret key* de Supabase corresponda al
+      mismo widget que la *site key*, y que el hostname esté en la lista del widget.
+
+---
+
 # Parte J — Respaldo mensual automático (15 min)
 
 Guarda una copia cifrada de la base de datos y de las fotos, fuera de Supabase, todos los meses. El detalle está en

@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { TALLAS, TERMINOS_VERSION, TIPOS_ACTOR, TIPOS_TEXTIL } from '../lib/constantes';
 import { mensajeError } from '../lib/errores';
 import CampoClave from '../components/CampoClave';
+import Captcha, { captchaActivo } from '../components/Captcha';
 
 export default function Registro() {
   const [rol, setRol] = useState('comprador');
@@ -14,6 +15,8 @@ export default function Registro() {
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
+  const [captcha, setCaptcha] = useState(null);
+  const refCaptcha = useRef(null);
   const navegar = useNavigate();
 
   const cambiar = (campo) => (e) => setDatos({ ...datos, [campo]: e.target.value });
@@ -33,12 +36,14 @@ export default function Registro() {
     setError('');
     if (datos.clave.length < 8) return setError('La contraseña debe tener al menos 8 caracteres.');
     if (!acepta) return setError('Debes aceptar los términos y condiciones.');
+    if (captchaActivo && !captcha) return setError('Espera a que termine la verificación de seguridad.');
     setEnviando(true);
     // El perfil (tabla usuario) lo crea un trigger en la base de datos a partir de estos datos
     const { data, error: err } = await supabase.auth.signUp({
       email: datos.email.trim(),
       password: datos.clave,
       options: {
+        captchaToken: captcha ?? undefined,
         emailRedirectTo: `${window.location.origin}/ingresar`,
         data: {
           rol,
@@ -58,6 +63,8 @@ export default function Registro() {
       },
     });
     setEnviando(false);
+    // El token del captcha es de un solo uso: sin reiniciar, el reintento falla
+    refCaptcha.current?.reiniciar();
     if (err) return setError(mensajeError(err));
     if (!data.session) {
       // El proyecto exige confirmar el correo antes de ingresar
@@ -187,6 +194,7 @@ export default function Registro() {
           </Link>{' '}
           (v{TERMINOS_VERSION}), incluida la política de reclamos y el tratamiento de mis datos.
         </label>
+        <Captcha ref={refCaptcha} onToken={setCaptcha} />
         {error && <p className="alerta alerta--error">{error}</p>}
         <button className="btn btn--primario" disabled={enviando}>
           {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
