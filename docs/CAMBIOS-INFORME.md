@@ -35,7 +35,7 @@ informe. Está ordenado por tema; dentro de cada tema están los textos de reemp
 Cambiar **RedCiclar → Retelada** en todo el documento (portada, encabezados, pies de página, figuras, diagramas y
 anexos). El cambio se hizo en octubre de 2026 para poder usar un dominio adecuado.
 
-También: el sitio publicado se migra a Cloudflare (ver punto 4) y el
+También: el sitio publicado se migra a Cloudflare Pages (ver punto 4) y el
 repositorio es privado en GitHub (`EstebanM-64/retelada`).
 
 ---
@@ -185,8 +185,7 @@ para las fotos de los lotes.
 ### 4.2 Hosting
 
 > El frontend se publica como sitio estático. Durante el desarrollo se utilizó Vercel (plan Hobby) y para la
-> operación se migra a **Cloudflare**, porque el plan gratuito de Vercel no admite uso comercial. El despliegue se
-> realiza sobre Cloudflare Workers con static assets, según la configuración versionada en `wrangler.jsonc`.
+> operación se migra a **Cloudflare Pages**, porque el plan gratuito de Vercel no admite uso comercial.
 
 ### 4.3 Operación y costos (si el informe tiene un apartado de costos)
 
