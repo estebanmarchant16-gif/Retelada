@@ -356,3 +356,14 @@ input[type='checkbox'] { width: auto; }
 .banner-suspendido { background: var(--error-fondo); color: var(--error); padding: 10px 0; font-weight: 600; }
 .reporte-admin { display: grid; gap: 6px; }
 .reporte-admin__acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Documentos legales (términos y condiciones) */
+.legal { max-width: 46rem; }
+.legal h2 { margin: 32px 0 8px; font-size: 1.15rem; }
+.legal p, .legal li { line-height: 1.65; }
+.legal ul, .legal ol { padding-left: 22px; }
+.legal li { margin: 4px 0; }
+.legal section { scroll-margin-top: 80px; }
+.legal__indice { margin: 20px 0 8px; padding: 14px 18px; border: 1px solid var(--borde); border-radius: 8px; font-size: 0.92rem; }
+.legal__indice ol { margin: 0; }
+.pie__fila { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }

@@ -10,6 +10,7 @@ import MiTienda from './pages/MiTienda';
 import MisReservas from './pages/MisReservas';
 import PagoResultado from './pages/PagoResultado';
 import Planes from './pages/Planes';
+import Terminos from './pages/Terminos';
 import Vendedor from './pages/Vendedor';
 import Publicar from './pages/Publicar';
 import Admin from './pages/Admin';
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="lote/:id" element={<DetalleLote />} />
         <Route path="pago/resultado" element={<PagoResultado />} />
         <Route path="planes" element={<Planes />} />
+        <Route path="terminos" element={<Terminos />} />
         <Route path="vendedor/:id" element={<Vendedor />} />
         <Route
           path="mis-reservas"

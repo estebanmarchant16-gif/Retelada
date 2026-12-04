@@ -181,7 +181,11 @@ export default function Registro() {
 
         <label className="casilla">
           <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
-          Acepto los términos y condiciones (v{TERMINOS_VERSION}) y la política de disputas.
+          Acepto los{' '}
+          <Link to="/terminos" target="_blank" rel="noopener">
+            términos y condiciones
+          </Link>{' '}
+          (v{TERMINOS_VERSION}), incluida la política de reclamos y el tratamiento de mis datos.
         </label>
         {error && <p className="alerta alerta--error">{error}</p>}
         <button className="btn btn--primario" disabled={enviando}>

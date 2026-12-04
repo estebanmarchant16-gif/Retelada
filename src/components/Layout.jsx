@@ -66,7 +66,10 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="pie">
-        <div className="contenedor">Retelada · Piloto La Pintana · Proyecto de Título INACAP</div>
+        <div className="contenedor pie__fila">
+          <span>Retelada · Piloto La Pintana · Proyecto de Título INACAP</span>
+          <Link to="/terminos">Términos y condiciones</Link>
+        </div>
       </footer>
     </div>
   );
