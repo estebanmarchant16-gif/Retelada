@@ -7,6 +7,9 @@ const AUTH = [
   ['rate limit', 'Demasiados intentos o correos enviados. Espera unos minutos.'],
   ['Unable to validate email', 'El correo no es válido.'],
   ['Failed to fetch', 'Sin conexión con el servidor. Revisa tu internet.'],
+  // Captcha (Turnstile)
+  ['captcha protection', 'No pudimos verificar que eres una persona. Recarga la página e intenta de nuevo.'],
+  ['captcha verification process failed', 'No pudimos verificar que eres una persona. Recarga la página e intenta de nuevo.'],
   // Verificación en dos pasos (TOTP)
   ['Invalid TOTP code', 'El código no es correcto. Revisa que sea el actual: cambia cada 30 segundos.'],
   ['invalid totp', 'El código no es correcto. Revisa que sea el actual: cambia cada 30 segundos.'],
