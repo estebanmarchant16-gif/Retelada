@@ -504,6 +504,11 @@ siquiera abrir la página.
 - [ ] Si sale "No pudimos verificar que eres una persona", revisa que la *secret key* de Supabase corresponda al
       mismo widget que la *site key*, y que el hostname esté en la lista del widget.
 
+**Si el ingreso deja de funcionar más adelante.** Para recuperar el acceso de inmediato: Supabase → Authentication →
+Attack Protection → apaga *Enable CAPTCHA protection* y pulsa **Save changes**. Después revisa la *secret key*: si
+alguien la rotó en Cloudflare y no se actualizó en Supabase, el ingreso falla **unas horas después** de la rotación,
+porque Cloudflare mantiene válida la clave anterior un rato. Rota la clave y pégala en Supabase en la misma pasada.
+
 ---
 
 # Parte J — Respaldo mensual automático (15 min)
