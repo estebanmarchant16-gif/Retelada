@@ -124,6 +124,30 @@ Si `VITE_TURNSTILE_SITE_KEY` queda vacía, el widget no se dibuja y los formular
 desarrollo, pero si el captcha está activado en Supabase las llamadas serán rechazadas: o se configuran ambos lados,
 o ninguno.
 
+### Si el ingreso falla con "No pudimos verificar que eres una persona"
+
+Mira primero el recuadro de Cloudflare en el formulario:
+
+- **Dice "¡Operación exitosa!" y aun así falla.** El navegador obtuvo el token, pero Supabase no pudo validarlo: la
+  *secret key* guardada en Supabase no corresponde al widget. En la consola del navegador el error aparece como
+  `captcha protection: request disallowed (invalid-input-secret)`.
+- **Dice "Clave de sitio no válida".** El valor de `VITE_TURNSTILE_SITE_KEY` no corresponde al widget, o se desplegó
+  sin esa variable.
+
+**Para recuperar el acceso ahora:** Supabase → Authentication → Attack Protection → apaga *Enable CAPTCHA protection*
+y pulsa **Save changes** (sin guardar no surte efecto). El ingreso vuelve a funcionar en segundos, sin desplegar nada.
+
+**Para arreglarlo:** en Cloudflare, Turnstile → el widget → **Rotate Secret Key**, copia la clave nueva y pégala de
+inmediato en Supabase, en la misma pasada. Vuelve a activar la protección y guarda.
+
+> **Rotar la secret key rompe el ingreso unas horas después, no al instante.** Cloudflare mantiene válida la clave
+> anterior durante un período de gracia, así que el sitio sigue funcionando un rato y falla después, cuando ya nadie
+> relaciona el fallo con la rotación. Cada vez que se rote, hay que actualizarla en Supabase en el mismo momento.
+> Cloudflare solo permite rotarla una vez cada 2 horas: conviene hacerlo con los minutos para completar la secuencia.
+
+El *site key* es público y vive en Cloudflare Pages; la *secret key* solo en Supabase. Si cambia el widget cambian
+ambas, y hay que actualizar los dos lados.
+
 ## Reserva y pago con Mercado Pago (Checkout Pro)
 
 **Por qué Mercado Pago:** credenciales de prueba inmediatas con una cuenta personal, sin contrato comercial para
