@@ -186,13 +186,16 @@ export default function Registro() {
           </fieldset>
         )}
 
-        <label className="casilla">
+        <label className="casilla casilla--texto">
           <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
-          Acepto los{' '}
-          <Link to="/terminos" target="_blank" rel="noopener">
-            términos y condiciones
-          </Link>{' '}
-          (v{TERMINOS_VERSION}), incluida la política de reclamos y el tratamiento de mis datos.
+          {/* Un solo bloque de texto: dentro de un label flex, cada trozo suelto sería una columna */}
+          <span>
+            Acepto los{' '}
+            <Link to="/terminos" target="_blank" rel="noopener">
+              términos y condiciones
+            </Link>{' '}
+            (v{TERMINOS_VERSION}), incluida la política de reclamos y el tratamiento de mis datos.
+          </span>
         </label>
         <Captcha ref={refCaptcha} onToken={setCaptcha} />
         {error && <p className="alerta alerta--error">{error}</p>}

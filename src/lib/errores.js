@@ -7,6 +7,11 @@ const AUTH = [
   ['rate limit', 'Demasiados intentos o correos enviados. Espera unos minutos.'],
   ['Unable to validate email', 'El correo no es válido.'],
   ['Failed to fetch', 'Sin conexión con el servidor. Revisa tu internet.'],
+  // Cambio de contraseña
+  ['New password should be different', 'La contraseña nueva debe ser distinta de la actual.'],
+  ['same_password', 'La contraseña nueva debe ser distinta de la actual.'],
+  ['reauthentication', 'Por seguridad, vuelve a ingresar y repite el cambio de contraseña.'],
+  ['weak_password', 'Esa contraseña es muy fácil de adivinar. Prueba con una más larga o con más variedad.'],
   // Captcha (Turnstile)
   ['captcha protection', 'No pudimos verificar que eres una persona. Recarga la página e intenta de nuevo.'],
   ['captcha verification process failed', 'No pudimos verificar que eres una persona. Recarga la página e intenta de nuevo.'],

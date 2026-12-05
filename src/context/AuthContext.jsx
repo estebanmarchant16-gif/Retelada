@@ -41,9 +41,12 @@ export function AuthProvider({ children }) {
       return;
     }
     let vigente = true;
-    recargarNivelAuth().then(() => {
-      if (vigente) setNivelDe(usuario.id);
-    });
+    // finally y no then: aunque la consulta falle, la página deja de esperar
+    recargarNivelAuth()
+      .catch(() => null)
+      .finally(() => {
+        if (vigente) setNivelDe(usuario.id);
+      });
     return () => {
       vigente = false;
     };

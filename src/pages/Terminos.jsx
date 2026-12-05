@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   CARGO,
   clp,
+  CONTACTO_EMAIL,
   COMUNA_PILOTO,
   HORAS_VIGENCIA,
   TERMINOS_VERSION,
@@ -313,7 +314,7 @@ export default function Terminos() {
         </p>
         <p>
           Para consultas sobre estos términos, tus datos personales o una suspensión, escríbenos a{' '}
-          <a href="mailto:contacto@retelada.cl">contacto@retelada.cl</a>.
+          <a href={`mailto:${CONTACTO_EMAIL}`}>{CONTACTO_EMAIL}</a>.
         </p>
       </section>
 

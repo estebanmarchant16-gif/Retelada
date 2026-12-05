@@ -21,8 +21,16 @@ export const NOMBRE_FACTOR = 'Aplicación de autenticación';
 // Nivel de autenticación actual y alcanzable.
 // Devuelve { actual, alcanzable, pendiente, activo }.
 export async function nivelAuth() {
-  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (error || !data) return { actual: null, alcanzable: null, pendiente: false, activo: false };
+  const sinDatos = { actual: null, alcanzable: null, pendiente: false, activo: false };
+  // Algunas fallas (token corrupto, por ejemplo) se lanzan en vez de devolverse.
+  // Si no se atrapan, quien espera esta promesa nunca termina de cargar.
+  let data, error;
+  try {
+    ({ data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel());
+  } catch {
+    return sinDatos;
+  }
+  if (error || !data) return sinDatos;
   const { currentLevel: actual, nextLevel: alcanzable } = data;
   return {
     actual,

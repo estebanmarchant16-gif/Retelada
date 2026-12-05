@@ -3,10 +3,11 @@ import { useAuth } from '../context/AuthContext';
 import { mensajeError } from '../lib/errores';
 import { fecha } from '../lib/constantes';
 import { inscribir, limpiarSinVerificar, listarFactores, quitar } from '../lib/mfa';
-import CodigoMFA from '../components/CodigoMFA';
+import CodigoMFA from './CodigoMFA';
 
-export default function Seguridad() {
-  const { usuario, recargarNivelAuth } = useAuth();
+// Sección de verificación en dos pasos. Se muestra dentro de Mi cuenta.
+export default function DosPasos() {
+  const { recargarNivelAuth } = useAuth();
   const [factores, setFactores] = useState(null); // null = cargando
   const [inscripcion, setInscripcion] = useState(null); // { id, qr, secreto }
   const [verSecreto, setVerSecreto] = useState(false);
@@ -71,12 +72,8 @@ export default function Seguridad() {
   const activo = (factores?.verificados.length ?? 0) > 0;
 
   return (
-    <div className="contenedor seccion formulario-angosto">
-      <h1>Seguridad de la cuenta</h1>
-      <p className="tenue chico">{usuario?.email}</p>
-
-      <section className="panel">
-        <h2>Verificación en dos pasos</h2>
+    <div>
+        <h3>Verificación en dos pasos</h3>
         <p>
           Además de tu contraseña, al ingresar te pediremos un código de 6 dígitos que genera una aplicación en tu
           teléfono. Si alguien descubre tu contraseña, no le alcanza para entrar.
@@ -155,7 +152,6 @@ export default function Seguridad() {
             </p>
           </div>
         )}
-      </section>
     </div>
   );
 }

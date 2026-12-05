@@ -1,6 +1,4 @@
-import { usePreferencias } from '../lib/preferencias';
-
-const NOMBRE_LETRA = { normal: 'normal', grande: 'grande', 'muy-grande': 'muy grande' };
+import { NOMBRE_LETRA, usePreferencias } from '../lib/preferencias';
 
 const Sol = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -47,7 +45,7 @@ export default function Preferencias() {
         {tema === 'oscuro' ? <Sol /> : <Luna />}
       </button>
       <span className="solo-lectores" aria-live="polite">
-        Letra {NOMBRE_LETRA[letra]}, tema {tema}
+        Letra {NOMBRE_LETRA[letra].toLowerCase()}, tema {tema}
       </span>
     </div>
   );
