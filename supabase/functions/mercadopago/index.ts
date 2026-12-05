@@ -27,6 +27,10 @@
 //   SITE_URL          obligatorio. URL pública de la página, sin "/" final.
 //   MP_ACCESS_TOKEN   obligatorio. Access Token de la aplicación (de prueba o de producción).
 //   MP_WEBHOOK_SECRET recomendado. Clave secreta de Webhooks de la aplicación (valida la firma).
+//   SB_SECRET_KEY     obligatorio si el proyecto migró a las llaves de API nuevas: la clave
+//                     secreta "sb_secret_…" (Project Settings → API Keys). Al migrar a firmas
+//                     asimétricas, la SUPABASE_SERVICE_ROLE_KEY heredada deja de ser válida y
+//                     todas las llamadas de esta función a Supabase fallan en silencio.
 // =====================================================================
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -37,10 +41,12 @@ const SITE_URL = (Deno.env.get('SITE_URL') ?? '').replace(/\/+$/, '');
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const FUNCION_URL = `${SUPABASE_URL}/functions/v1/mercadopago`;
 
-// Diagnóstico temporal: confirma que el secreto guardado coincide con el esperado, sin exponerlo.
-console.log('DEBUG TOKEN len=', TOKEN.length, 'inicio=', TOKEN.slice(0, 12), 'fin=', TOKEN.slice(-6));
+// Clave de servicio: se prefiere la nueva ("sb_secret_…"); la heredada queda como respaldo
+// para proyectos que aún no migraron.
+const CLAVE_SERVICIO = Deno.env.get('SB_SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+if (!CLAVE_SERVICIO) console.error('Falta SB_SECRET_KEY (o SUPABASE_SERVICE_ROLE_KEY): la función no puede consultar la base.');
 
-const db = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+const db = createClient(SUPABASE_URL, CLAVE_SERVICIO, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
@@ -224,6 +230,9 @@ async function usuarioDe(req: Request): Promise<string | null> {
   const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
   if (!jwt) return null;
   const { data, error } = await db.auth.getUser(jwt);
+  // Se registra el motivo: sin esto, un fallo de credenciales del servidor se ve
+  // igual que una sesión ausente, y el usuario solo lee "Debes iniciar sesión".
+  if (error) console.error('No se pudo identificar al usuario:', error.message);
   return error ? null : data.user?.id ?? null;
 }
 
