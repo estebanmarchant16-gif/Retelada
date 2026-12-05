@@ -142,6 +142,10 @@ Supabase → **SQL Editor**. Para **cada** script de la tabla, en orden:
    | `MP_WEBHOOK_SECRET` | Lo obtienes en el punto 3.3 |
 
    > `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` ya vienen incluidos; no los agregues.
+   >
+   > Sí hay que agregar **`SB_SECRET_KEY`** con la clave `sb_secret_…` (Project Settings → API Keys).
+   > Si el proyecto usa las llaves de API nuevas, la `SUPABASE_SERVICE_ROLE_KEY` heredada ya no sirve y la
+   > función no puede consultar la base: el cobro falla con "Debes iniciar sesión" aunque haya sesión.
 
 ### 3.3 Webhook
 

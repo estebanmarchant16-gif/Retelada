@@ -301,6 +301,10 @@ del lote **no** pasa por la plataforma: se paga directo al vendedor al retirar.
    | `MP_WEBHOOK_SECRET` | Lo obtienes en E.3 |
 
    > `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` ya vienen incluidos: no los agregues.
+   >
+   > Sí hay que agregar **`SB_SECRET_KEY`**, con la clave `sb_secret_…` de Project Settings → API Keys.
+   > Sin ella, si el proyecto usa las llaves nuevas, al pagar sale "Debes iniciar sesión" aunque la sesión
+   > esté iniciada: la función no logra identificar al usuario.
 
 ### E.3 Configurar el aviso de pagos (webhook)
 
