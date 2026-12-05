@@ -5,8 +5,10 @@ export const CENTRO_PILOTO = { lat: -33.5833, lng: -70.6328 }; // La Pintana
 export const COMUNA_PILOTO = 'La Pintana';
 export const TERMINOS_VERSION = '1.0';
 // Correo al que llegan consultas, solicitudes de eliminación de cuenta (RNF-08) y
-// pedidos de ayuda con la verificación en dos pasos. CAMBIAR por un correo real.
-export const CONTACTO_EMAIL = 'contacto@retelada.cl';
+// pedidos de ayuda con la verificación en dos pasos. Es una cuenta del proyecto,
+// no personal. Si se compra el dominio, contacto@retelada.cl puede reenviar aquí
+// con Cloudflare Email Routing y basta cambiar este valor.
+export const CONTACTO_EMAIL = 'retelada@gmail.com';
 export const HORAS_VIGENCIA = 72; // RNF-01
 
 export const TIPOS_ACTOR = {
