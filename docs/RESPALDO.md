@@ -56,3 +56,14 @@ activarla en la pestaña Actions.
 
 Conviene ensayar la restauración una vez antes de operar con usuarios reales: un respaldo que nunca se ha restaurado
 no está probado.
+
+## Si el respaldo falla
+
+| Mensaje en el log | Causa | Solución |
+|---|---|---|
+| `failed to parse connection string` | `SUPABASE_DB_URL` mal formado: la contraseña tiene caracteres especiales (ñ, tildes, `@`, `/`, `:`), o se pegó texto de más | Restablece la contraseña en Supabase (Database → Settings) usando el generador, y comprueba que quede solo con letras y números. Copia la cadena completa con el botón de copiar y pégala sola, en una línea |
+| `Node.js detected but native WebSocket not found` | `supabase-js` crea su cliente de tiempo real al iniciar y exige WebSocket nativo, disponible desde Node 22 | El flujo ya usa `node-version: 22`. Si se baja esa versión, el respaldo de archivos vuelve a fallar |
+| `Falta el secreto X` | Falta uno de los cuatro secretos, o su nombre está mal escrito | Revísalos en Settings → Secrets and variables → Actions. Los nombres distinguen mayúsculas |
+| `<archivo>.sql quedó vacío` | La exportación no devolvió datos: contraseña correcta pero base equivocada, o permisos insuficientes | Comprueba que `SUPABASE_DB_URL` apunte al proyecto de producción |
+
+Para ver el detalle: pestaña **Actions** → la ejecución en rojo → el paso marcado con una cruz.
