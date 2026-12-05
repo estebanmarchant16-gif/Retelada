@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Preferencias from './Preferencias';
+import { iniciales } from '../lib/constantes';
 
 export default function Layout() {
   const { usuario, perfil, plan, esComprador, esVendedor, esAdmin, salir, mfaPendiente } = useAuth();
@@ -33,9 +34,12 @@ export default function Layout() {
             {dentro && esAdmin && <NavLink to="/admin">Administración</NavLink>}
             {dentro ? (
               <>
-                <Link to="/seguridad" className="nav__usuario" title={`${usuario.email} · Seguridad de la cuenta`}>
+                <NavLink to="/cuenta" className="nav__usuario" title={`Mi cuenta (${usuario.email})`}>
+                  <span className="avatar" aria-hidden="true">
+                    {iniciales(perfil?.nombre)}
+                  </span>
                   {perfil?.nombre?.split(' ')[0] ?? 'Mi cuenta'}
-                </Link>
+                </NavLink>
                 {esComprador && plan && plan.codigo !== 'free' && (
                   <Link to="/planes" className="insignia insignia--plan" title="Tu plan">
                     {plan.nombre}
@@ -69,9 +73,25 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="pie">
-        <div className="contenedor pie__fila">
-          <span>Retelada · Piloto La Pintana · Proyecto de Título INACAP</span>
-          <Link to="/terminos">Términos y condiciones</Link>
+        <hr className="pespunte" />
+        <div className="contenedor pie__cuerpo">
+          <div className="pie__marca">
+            <strong>Retelada</strong>
+            <span>Marketplace de textiles de segunda mano por lote. Piloto en La Pintana.</span>
+            <span>Proyecto de Título, INACAP.</span>
+          </div>
+          <nav className="pie__columna" aria-label="Explorar">
+            <h2>Explorar</h2>
+            <Link to="/mapa">Buscar lotes</Link>
+            <Link to="/planes">Planes para compradores</Link>
+            {dentro ? <Link to="/cuenta">Mi cuenta</Link> : <Link to="/registro">Crear cuenta</Link>}
+          </nav>
+          <nav className="pie__columna" aria-label="Información">
+            <h2>Información</h2>
+            <Link to="/terminos">Términos y condiciones</Link>
+            <Link to="/terminos#reclamos">Reclamos y restituciones</Link>
+            <Link to="/terminos#datos">Datos personales</Link>
+          </nav>
         </div>
       </footer>
     </div>

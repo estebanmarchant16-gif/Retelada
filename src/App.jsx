@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import RutaProtegida from './components/RutaProtegida';
 import Inicio from './pages/Inicio';
@@ -10,7 +10,7 @@ import MiTienda from './pages/MiTienda';
 import MisReservas from './pages/MisReservas';
 import PagoResultado from './pages/PagoResultado';
 import Planes from './pages/Planes';
-import Seguridad from './pages/Seguridad';
+import Cuenta from './pages/Cuenta';
 import Terminos from './pages/Terminos';
 import Vendedor from './pages/Vendedor';
 import Publicar from './pages/Publicar';
@@ -39,13 +39,15 @@ export default function App() {
           }
         />
         <Route
-          path="seguridad"
+          path="cuenta"
           element={
             <RutaProtegida>
-              <Seguridad />
+              <Cuenta />
             </RutaProtegida>
           }
         />
+        {/* Dirección antigua de la página de seguridad, ahora parte de Mi cuenta */}
+        <Route path="seguridad" element={<Navigate to="/cuenta#seguridad" replace />} />
         <Route
           path="mi-tienda"
           element={

@@ -4,6 +4,9 @@
 export const CENTRO_PILOTO = { lat: -33.5833, lng: -70.6328 }; // La Pintana
 export const COMUNA_PILOTO = 'La Pintana';
 export const TERMINOS_VERSION = '1.0';
+// Correo al que llegan consultas, solicitudes de eliminación de cuenta (RNF-08) y
+// pedidos de ayuda con la verificación en dos pasos. CAMBIAR por un correo real.
+export const CONTACTO_EMAIL = 'contacto@retelada.cl';
 export const HORAS_VIGENCIA = 72; // RNF-01
 
 export const TIPOS_ACTOR = {
@@ -141,4 +144,14 @@ export function fecha(iso) {
 export function estaVigente(pub) {
   if (pub.estado !== 'publicada') return false;
   return !pub.caduca_en || Date.parse(pub.caduca_en) > Date.now();
+}
+
+// Iniciales para el avatar: primera letra de las dos primeras palabras del nombre
+export function iniciales(nombre) {
+  const partes = (nombre ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!partes.length) return '?';
+  return partes
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('');
 }
