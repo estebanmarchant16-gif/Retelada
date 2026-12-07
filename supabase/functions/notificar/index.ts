@@ -44,8 +44,17 @@ const db = createClient(SUPABASE_URL, CLAVE_SERVICIO, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
+// La ruta /prueba la llama el navegador desde otro dominio (la página está en
+// Cloudflare Pages y la función en Supabase), así que necesita CORS. Sin esto
+// el navegador aborta en la petición OPTIONS previa y el POST nunca sale.
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-retelada-firma',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
 const json = (cuerpo: unknown, estado = 200) =>
-  new Response(JSON.stringify(cuerpo), { status: estado, headers: { 'Content-Type': 'application/json' } });
+  new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 // ---------------------------------------------------------------------
 // Servidor de aplicación VAPID. Se construye una sola vez por instancia:
@@ -142,6 +151,7 @@ function firmaValida(recibida: string): boolean {
 Deno.serve(async (req) => {
   const ruta = new URL(req.url).pathname.replace(/^\/notificar/, '') || '/';
 
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Método no permitido.' }, 405);
   if (!VAPID_KEYS) return json({ error: 'Faltan las claves VAPID en la función.' }, 500);
 
