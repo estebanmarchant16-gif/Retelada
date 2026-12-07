@@ -6,6 +6,7 @@ import { mensajeError } from '../lib/errores';
 import { clp, CONTACTO_EMAIL, iniciales, TIPOS_ACTOR } from '../lib/constantes';
 import { LETRAS, NOMBRE_LETRA, usePreferencias } from '../lib/preferencias';
 import DosPasos from '../components/DosPasos';
+import Notificaciones from '../components/Notificaciones';
 import PreferenciasBusqueda from '../components/PreferenciasBusqueda';
 
 // Mi cuenta. Todo lo que se edita aquí usa columnas que ya existen en la tabla
@@ -29,6 +30,7 @@ export default function Cuenta() {
     ['perfil', 'Perfil'],
     esComprador && ['busqueda', 'Preferencias de búsqueda'],
     (esComprador || esVendedor) && ['plan', esComprador ? 'Plan y crédito' : 'Estado de vendedor'],
+    ['notificaciones', 'Avisos'],
     ['apariencia', 'Apariencia'],
     ['seguridad', 'Seguridad'],
     ['datos', 'Tus datos'],
@@ -121,6 +123,7 @@ export default function Cuenta() {
               </Link>
             </section>
           )}
+          <Notificaciones />
           <Apariencia />
           <section id="seguridad" className="cuenta__seccion">
             <h2>Seguridad</h2>
