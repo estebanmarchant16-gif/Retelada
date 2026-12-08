@@ -479,6 +479,9 @@ Para la sección de alcance, conviene declararlo explícitamente:
 | RF-08 Calificaciones mutuas | ✅ implementado en v0.7 (ver sección 11 bis) |
 | RF-14 Reportes de publicaciones o usuarios | ✅ implementado en v0.7 (ver sección 11 bis) |
 | RF-06 Anuncios segmentados | entidad modelada, **fuera del MVP** |
+| RF-09 Capa de puntos de recepción | ✅ implementada en v0.8, con un hallazgo (ver sección 11 ter) |
+| RF-11 Notificaciones push | ✅ implementadas en v0.8, salvo el aviso por filtros guardados |
+| RF-19 Panel de métricas | ✅ implementado en v0.8 |
 | Evidencia fotográfica en reclamos | fuera del MVP |
 | Notificaciones por correo | fuera del MVP |
 | Renovación automática de planes | fuera del MVP (el pago es único por período) |
@@ -486,6 +489,35 @@ Para la sección de alcance, conviene declararlo explícitamente:
 También conviene mencionar que, respecto del informe, **se redujo el alcance de materiales** a textiles de segunda
 mano (fardos y lotes por kilo) por recomendación docente, lo que dejó fuera cobre, cables, aceites, pilas,
 baterías, neumáticos y chatarra electrónica.
+
+---
+
+## 11 ter. Puntos de recepción de textiles (RF-09) — v0.8
+
+La capa informativa está implementada: se activa desde el mapa, los puntos se dibujan como rombos para
+distinguirlos de los lotes sin depender del color, y cada uno muestra ubicación, horario, materiales que recibe
+y cuáles no, más la distancia desde donde está mirando el usuario (CP-23).
+
+**El hallazgo:** al levantar los datos reales se constató que **no existe ningún punto de recepción de textiles
+en La Pintana**. Los puntos limpios de la comuna reciben papel, envases plásticos y latas; el punto textil más
+cercano está en Recoleta, a más de 20 km, y cobra por kilo recibido.
+
+El RF-09 se redactó suponiendo que esos puntos existían en la comuna. No existen. Conviene decirlo en el informe
+y en la defensa, porque **refuerza el planteamiento del problema** en vez de debilitarlo: un vecino de La Pintana
+que quiere deshacerse de textiles no tiene dónde hacerlo cerca, y la alternativa formal más próxima le cobra. Ese
+vacío es parte de lo que empuja el textil al microbasural, que es justamente lo que la plataforma busca evitar.
+
+Texto sugerido para el informe:
+
+> **RF-09: Capa de puntos de recepción.** El mapa incorpora una capa informativa, activable por el usuario, con
+> los puntos de recepción de residuos relevantes para el nicho. Cada punto indica su ubicación, horario, los
+> materiales que recibe y los que no, y se representa con una forma distinta a la de los lotes transables para
+> evitar confundir información con oferta. El levantamiento de datos realizado en diciembre de 2026 constató que
+> ninguno de los puntos de La Pintana recibe textiles, y que el punto de recepción textil más cercano se ubica en
+> la comuna de Recoleta. La capa expone esa brecha de forma explícita.
+
+Los datos están en `src/lib/puntosRecepcion.js` y conviene revisarlos antes de abrir el piloto, porque los
+horarios cambian.
 
 ---
 

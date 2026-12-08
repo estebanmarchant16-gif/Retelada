@@ -636,3 +636,12 @@ input[type='checkbox'] { width: auto; }
 .serie svg { width: 100%; height: 120px; display: block; }
 .serie rect { fill: var(--primario); }
 .serie__pie { display: flex; justify-content: space-between; margin-top: 4px; }
+
+/* ---------------------------------------------------------------
+   Capa de puntos de recepción de textiles (RF-09)
+   Rombo, no círculo: la forma distingue el punto informativo del lote
+   transable sin depender del color (CP-23, RNF-06).
+   --------------------------------------------------------------- */
+.marca-punto__figura { display: block; width: 14px; height: 14px; margin: 4px; transform: rotate(45deg);
+  background: var(--superficie); border: 3px solid var(--tenue); }
+.marca-punto__figura--textil { background: var(--pespunte); border-color: var(--indigo-hondo); }

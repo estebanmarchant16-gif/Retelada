@@ -29,6 +29,9 @@ export default function Mapa() {
   const [usandoGps, setUsandoGps] = useState(false);
   const [activo, setActivo] = useState(null);
   const [filtros, setFiltros] = useState({ formato: '', tipo: '', calidad: '', radio: 5000, soloVerificados: false });
+  // Capa informativa de puntos de recepción (RF-09). Apagada por defecto: el
+  // contenido principal del mapa son los lotes.
+  const [verPuntos, setVerPuntos] = useState(false);
 
   // Búsqueda geoespacial en el servidor (PostGIS): todos los lotes vigentes dentro del radio.
   // Para un comprador con perfil, cada lote trae además su afinidad (recomendador, núcleo 3).
@@ -147,6 +150,10 @@ export default function Mapa() {
           <input type="checkbox" checked={filtros.soloVerificados} onChange={f('soloVerificados')} />
           Solo origen verificado
         </label>
+        <label className="casilla">
+          <input type="checkbox" checked={verPuntos} onChange={(e) => setVerPuntos(e.target.checked)} />
+          Puntos de recepción
+        </label>
       </div>
 
       {!esAdmin && plan && plan.codigo !== 'premium' && (
@@ -156,10 +163,22 @@ export default function Mapa() {
           {!usuario || esComprador ? <Link to="/planes">Ver planes</Link> : null}
         </p>
       )}
+      {verPuntos && (
+        <p className="tenue aviso-plan">
+          Los rombos son puntos de recepción, no lotes en venta: no se reservan ni se pagan. Hoy ninguno de los puntos
+          de La Pintana recibe textiles; el más cercano que sí los recibe está en Recoleta.
+        </p>
+      )}
       {error && <p className="alerta alerta--error">{error}</p>}
 
       <div className="mapa-y-lista">
-        <MapaLotes lotes={visibles} centro={centro} radioM={filtros.radio || radioMax} activo={activo} />
+        <MapaLotes
+          lotes={visibles}
+          centro={centro}
+          radioM={filtros.radio || radioMax}
+          activo={activo}
+          puntos={verPuntos}
+        />
         <div className="lista-lotes">
           {cargando && <p className="tenue">Cargando lotes…</p>}
           {!cargando && visibles.length === 0 && (
