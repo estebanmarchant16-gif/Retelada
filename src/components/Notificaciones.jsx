@@ -62,9 +62,19 @@ export default function Notificaciones() {
     setError('');
     setAviso('');
     const { data, error: e } = await supabase.functions.invoke('notificar/prueba', { method: 'POST' });
-    // El motivo exacto se muestra: sin él, un fallo de configuración de la
+    // Ante un código distinto de 2xx, supabase-js deja data en null y entrega
+    // un mensaje genérico. El motivo real viene en el cuerpo de la respuesta,
+    // que está en e.context: sin leerlo, un fallo de configuración de la
     // función se ve igual que una suscripción vencida.
-    const detalle = data?.error ?? e?.message;
+    let delCuerpo = null;
+    if (e?.context?.json) {
+      try {
+        delCuerpo = (await e.context.json())?.error ?? null;
+      } catch {
+        /* la respuesta no era JSON */
+      }
+    }
+    const detalle = data?.error ?? delCuerpo ?? e?.message;
     if (detalle) setError(`No pudimos enviar el aviso de prueba: ${detalle}`);
     else if (data?.enviados === 0) setError('El aviso no llegó a ningún equipo. Vuelve a activar los avisos en este navegador.');
     else setAviso('Aviso enviado. Debería aparecer en un momento.');
