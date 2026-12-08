@@ -5,6 +5,7 @@ import { Verificado } from '../components/Insignias';
 import ReclamosAdmin from '../components/ReclamosAdmin';
 import PlanesAdmin from '../components/PlanesAdmin';
 import ReportesAdmin from '../components/ReportesAdmin';
+import MetricasAdmin from '../components/MetricasAdmin';
 import { CALIDADES, FORMATOS, ORIGENES, TIPOS_ACTOR, TIPOS_TEXTIL, clp, fecha } from '../lib/constantes';
 import { mensajeError } from '../lib/errores';
 
@@ -134,7 +135,7 @@ function LoteEnRevision({ lote, onListo, onError }) {
 }
 
 export default function Admin() {
-  const [pestana, setPestana] = useState('lotes');
+  const [pestana, setPestana] = useState('resumen');
   const [pendientes, setPendientes] = useState([]);
   const [vendedores, setVendedores] = useState([]);
   const [reclamosAbiertos, setReclamosAbiertos] = useState(0);
@@ -176,6 +177,9 @@ export default function Admin() {
     <div className="contenedor seccion">
       <h1>Administración</h1>
       <div className="pestanas" role="tablist">
+        <button role="tab" aria-selected={pestana === 'resumen'} onClick={() => setPestana('resumen')}>
+          Resumen
+        </button>
         <button role="tab" aria-selected={pestana === 'lotes'} onClick={() => setPestana('lotes')}>
           Lotes por revisar ({pendientes.length})
         </button>
@@ -193,6 +197,8 @@ export default function Admin() {
         </button>
       </div>
       {error && <p className="alerta alerta--error">{error}</p>}
+
+      {pestana === 'resumen' && <MetricasAdmin onError={setError} />}
 
       {pestana === 'lotes' && (
         <div className="lista-revision">

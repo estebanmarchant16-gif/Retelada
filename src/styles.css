@@ -612,3 +612,27 @@ input[type='checkbox'] { width: auto; }
   .ficha-cuenta > div { grid-template-columns: 1fr; gap: 2px; }
   .cuenta__seccion { padding: 18px; }
 }
+
+/* ---------------------------------------------------------------
+   Panel de métricas del administrador (RF-19)
+   --------------------------------------------------------------- */
+.metricas h2 { margin-bottom: 4px; }
+.metricas h3 { margin-bottom: 8px; }
+.metricas .indicadores { margin: 12px 0 28px; }
+/* Seis indicadores de estado: en tres columnas quedan dos filas parejas, en
+   vez de cinco arriba y uno suelto abajo */
+@media (min-width: 760px) {
+  .metricas__ahora { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.indicadores .chico { margin-top: 4px; }
+
+/* Lo que pide atención se distingue por el borde, no por el color del texto:
+   así sigue leyéndose igual para quien no distingue bien los colores (RNF-06) */
+.panel--atencion { border-color: var(--aviso); border-left-width: 4px; }
+
+.metricas__cabecera { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.grupo-opciones--linea .opcion { padding: 6px 14px; font-size: 0.9rem; }
+
+.serie svg { width: 100%; height: 120px; display: block; }
+.serie rect { fill: var(--primario); }
+.serie__pie { display: flex; justify-content: space-between; margin-top: 4px; }
