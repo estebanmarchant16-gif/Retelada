@@ -645,3 +645,17 @@ input[type='checkbox'] { width: auto; }
 .marca-punto__figura { display: block; width: 14px; height: 14px; margin: 4px; transform: rotate(45deg);
   background: var(--superficie); border: 3px solid var(--tenue); }
 .marca-punto__figura--textil { background: var(--pespunte); border-color: var(--indigo-hondo); }
+
+/* ---------------------------------------------------------------
+   Espacio publicitario segmentado (RF-06, RN-06)
+   Maqueta del espacio: borde discontinuo y etiqueta visible, para que
+   nunca se confunda con un lote en venta ni con un anuncio real.
+   --------------------------------------------------------------- */
+.anuncio { border: 2px dashed var(--pespunte); border-radius: var(--radio); padding: 18px 20px;
+  background: color-mix(in srgb, var(--pespunte) 7%, var(--superficie)); margin: 4px 0; }
+.anuncio__etiqueta { margin: 0 0 10px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--aviso); }
+.anuncio__titular { margin: 0 0 8px; font-size: 1.1rem; font-weight: 650; line-height: 1.25; }
+.anuncio__texto { margin: 0 0 10px; font-size: 0.92rem; }
+.anuncio__segmento { margin: 0 0 14px; font-size: 0.88rem; color: var(--tenue); }
+.anuncio__nota { margin: 12px 0 0; }

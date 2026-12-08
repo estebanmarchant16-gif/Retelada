@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../supabase';
 import MapaLotes from '../components/MapaLotes';
 import TarjetaLote from '../components/TarjetaLote';
 import PreferenciasBusqueda from '../components/PreferenciasBusqueda';
+import EspacioAnuncio from '../components/EspacioAnuncio';
 import { useAuth } from '../context/AuthContext';
 import { CALIDADES, CENTRO_PILOTO, FORMATOS, TIPOS_TEXTIL } from '../lib/constantes';
 import { km } from '../lib/planes';
@@ -187,8 +188,16 @@ export default function Mapa() {
               <p className="tenue">Prueba ampliando la distancia o quitando filtros.</p>
             </div>
           )}
-          {visibles.map((l) => (
-            <TarjetaLote key={l.id_publicacion} lote={l} activa={activo === l.id_publicacion} onHover={setActivo} />
+          {visibles.map((l, i) => (
+            // Fragmento y no <div>: la lista es flex con gap, y un nodo
+            // envolvente le quitaría el espaciado a lo que lleva dentro.
+            <Fragment key={l.id_publicacion}>
+              <TarjetaLote lote={l} activa={activo === l.id_publicacion} onHover={setActivo} />
+              {/* RF-06: el espacio va DESPUÉS del tercer lote, no entre los
+                  primeros ni mezclado con los resultados. Quien busca ve
+                  primero lo que vino a buscar. */}
+              {i === 2 && <EspacioAnuncio tipo={filtros.tipo ? TIPOS_TEXTIL[filtros.tipo] : null} />}
+            </Fragment>
           ))}
         </div>
       </div>
