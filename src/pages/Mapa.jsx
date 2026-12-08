@@ -195,8 +195,12 @@ export default function Mapa() {
               <TarjetaLote lote={l} activa={activo === l.id_publicacion} onHover={setActivo} />
               {/* RF-06: el espacio va DESPUÉS del tercer lote, no entre los
                   primeros ni mezclado con los resultados. Quien busca ve
-                  primero lo que vino a buscar. */}
-              {i === 2 && <EspacioAnuncio tipo={filtros.tipo ? TIPOS_TEXTIL[filtros.tipo] : null} />}
+                  primero lo que vino a buscar. Con menos de tres lotes va al
+                  final: el inventario del día no debe hacer desaparecer el
+                  espacio publicitario. */}
+              {i === Math.min(2, visibles.length - 1) && (
+                <EspacioAnuncio tipo={filtros.tipo ? TIPOS_TEXTIL[filtros.tipo] : null} />
+              )}
             </Fragment>
           ))}
         </div>
