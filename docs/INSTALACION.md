@@ -138,6 +138,8 @@ Para **cada** archivo de la tabla, en este orden exacto:
 | 9 | `supabase/09_planes_nivel.sql` | ⚠️ **Va SOLO, en su propia consulta** |
 | 10 | `supabase/10_planes.sql` | Planes Básico, Plus y Premium. En una consulta **nueva** |
 | 11 | `supabase/11_calificaciones_y_reportes.sql` | Calificaciones mutuas y reportes |
+| 12 | `supabase/12_notificaciones.sql` | Avisos push (RF-11). Antes hay que guardar dos secretos en Vault: ver `docs/NOTIFICACIONES.md` |
+| 13 | `supabase/13_metricas.sql` | Panel de métricas del administrador (RF-19) |
 
 > **El error más común** es ejecutar el 09 y el 10 juntos. PostgreSQL no permite usar un valor nuevo de una lista
 > en la misma consulta donde se creó. Si te pasa, simplemente ejecuta el 10 solo en una consulta nueva.
