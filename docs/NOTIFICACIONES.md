@@ -160,6 +160,7 @@ compilar, así que un sitio ya construido no las toma.
 | Síntoma | Causa probable | Qué hacer |
 | --- | --- | --- |
 | La sección dice "no están configurados" | Falta `VITE_VAPID_PUBLIC_KEY` o el sitio no se recompiló | Agrégala en Pages y vuelve a desplegar |
+| "El navegador no pudo suscribirse" en Brave | Brave desactiva por defecto la mensajería push de Google | Activa "Usar servicios de Google para la mensajería push" en `brave://settings/privacy` y reinicia |
 | El botón de activar no hace nada | Ventana de incógnito, o el Service Worker no se registró | Prueba en una ventana normal; revisa la consola |
 | En iPhone no aparece la opción | iOS solo permite avisos si la aplicación está instalada | Agrégala a la pantalla de inicio y actívalos desde ahí |
 | El aviso de prueba dice que falló | `VAPID_KEYS` mal pegado o la función sin desplegar | Revisa los registros de la función en Supabase |

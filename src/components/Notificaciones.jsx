@@ -11,7 +11,11 @@ const MOTIVOS = {
   no_soportado: 'Este navegador no permite avisos. En iPhone hay que instalar la aplicación en la pantalla de inicio primero.',
   denegado: 'Bloqueaste los avisos para este sitio. Para volver a activarlos, cámbialo en los permisos del navegador (el candado junto a la dirección).',
   sin_respuesta: 'No alcanzaste a responder. Vuelve a intentarlo cuando quieras.',
-  fallo_suscripcion: 'El navegador no pudo suscribirse. Revisa que no estés en una ventana de incógnito.',
+  // Brave desactiva por defecto la mensajería push de Google, y sin ella la
+  // suscripción falla aunque el permiso se haya concedido. Es la causa más
+  // frecuente de este error, así que se nombra primero.
+  fallo_suscripcion:
+    'El navegador no pudo suscribirse. Si usas Brave, activa "Usar servicios de Google para la mensajería push" en brave://settings/privacy y reinícialo. Si no, revisa que no estés en una ventana de incógnito.',
   fallo_guardado: 'No pudimos guardar la suscripción. Intenta de nuevo en un momento.',
 };
 
@@ -58,7 +62,11 @@ export default function Notificaciones() {
     setError('');
     setAviso('');
     const { data, error: e } = await supabase.functions.invoke('notificar/prueba', { method: 'POST' });
-    if (e || data?.error) setError('No pudimos enviar el aviso de prueba. Revisa que sigan activos.');
+    // El motivo exacto se muestra: sin él, un fallo de configuración de la
+    // función se ve igual que una suscripción vencida.
+    const detalle = data?.error ?? e?.message;
+    if (detalle) setError(`No pudimos enviar el aviso de prueba: ${detalle}`);
+    else if (data?.enviados === 0) setError('El aviso no llegó a ningún equipo. Vuelve a activar los avisos en este navegador.');
     else setAviso('Aviso enviado. Debería aparecer en un momento.');
     setOcupado(false);
   }
