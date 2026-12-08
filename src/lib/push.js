@@ -49,8 +49,23 @@ export async function suscripcionActual() {
   }
 }
 
+// El permiso y la suscripción son del NAVEGADOR; el registro que decide a
+// quién se le envía está en la base y es por CUENTA. Al cambiar de cuenta en
+// el mismo navegador las dos cosas dejan de coincidir: el navegador sigue
+// suscrito y la cuenta nueva no tiene ningún equipo. Por eso aquí se consulta
+// también la base, y si falta el registro se repone en silencio: la
+// suscripción del navegador ya existe y el usuario ya dio su permiso.
 export async function estaActivo() {
-  return permisoActual() === 'granted' && Boolean(await suscripcionActual());
+  if (permisoActual() !== 'granted') return false;
+  const suscripcion = await suscripcionActual();
+  if (!suscripcion) return false;
+
+  const { data, error } = await supabase.rpc('push_equipos');
+  if (error) return true; // sin respuesta del servidor, se cree lo que dice el navegador
+  if (data > 0) return true;
+
+  const { error: errorAlta } = await supabase.rpc('registrar_push', { p_suscripcion: suscripcion.toJSON() });
+  return !errorAlta;
 }
 
 // Alta: pide permiso, suscribe en el navegador y guarda en la base.
