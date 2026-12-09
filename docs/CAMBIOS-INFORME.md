@@ -470,6 +470,40 @@ Contenido para el capítulo de seguridad; buena parte es más fuerte de lo que d
 
 ---
 
+## 10 bis. Monitoreo de disponibilidad (RNF-03) — v0.8
+
+El informe compromete una disponibilidad igual o superior al 98 % en horario diurno e identifica UptimeRobot para
+la verificación externa. Quedó configurado el 9 de diciembre de 2026, con dos monitores cada 5 minutos y alertas
+por correo a `retelada@gmail.com`:
+
+| Monitor | Qué comprueba | Tipo |
+|---|---|---|
+| Retelada — sitio web | `https://retelada.pages.dev` contiene la palabra «Retelada» | Keyword |
+| Supabase — autenticación y base | `/rest/v1/plan?select=codigo&limit=1` devuelve 200 | HTTP(s) |
+
+**Por qué Keyword y no HTTP en el sitio.** Cloudflare puede responder 200 entregando una página rota o vacía. Un
+monitor que solo mira el código de respuesta contaría eso como disponible. Buscando una palabra que debe estar en
+el HTML inicial se detecta también el caso en que el sitio responde pero no sirve. La palabra está en el `<title>`
+y en las etiquetas del manifiesto, que sí viajan en el HTML: UptimeRobot no ejecuta JavaScript.
+
+**Por qué una consulta a la tabla `plan` y no el endpoint de salud.** Dos razones. La primera es de cobertura:
+`/auth/v1/health` solo confirma que el servicio de autenticación está vivo, mientras que la consulta recorre la
+puerta de enlace, la API REST, PostgreSQL y las políticas de seguridad por fila, y devuelve un dato real. Si
+cualquiera de esas capas falla, el monitor lo detecta. La segunda es práctica: el plan gratuito envía peticiones
+HEAD y no permite cambiar el método, y `/auth/v1/health` solo acepta GET, de modo que respondía 405. La tabla
+`plan` se eligió porque su política de lectura es pública —cualquier visitante la consulta al abrir la página de
+planes—, así que el monitor no necesita credenciales de usuario ni expone nada que no sea ya visible. La clave
+que lleva la URL es la publicable, que viaja en el JavaScript del sitio.
+
+**Sobre los incidentes del primer día.** El historial registra dos incidentes el 9 de diciembre, con códigos 401 y
+405. No fueron caídas del servicio: son los dos intentos de configuración descritos arriba. Conviene decirlo si
+alguien mira la página de estado.
+
+**Sentry**, que el informe también nombra para el registro de errores, quedó fuera del alcance: requiere agregar
+una dependencia al cliente y no se justificaba antes del cierre.
+
+---
+
 ## 11. Alcance: qué quedó fuera del MVP
 
 Para la sección de alcance, conviene declararlo explícitamente:
