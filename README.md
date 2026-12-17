@@ -322,3 +322,14 @@ solo nombre y verificación del vendedor (nunca correo ni teléfono).
   suspende por inactividad y no tiene respaldos automáticos. Política comprometida en el informe: respaldo diario
   del proveedor (7 días) + exportación mensual del equipo (base de datos y ambos buckets, 6 meses, cifrada, fuera
   del proveedor). La exportación mensual está pendiente de implementar.
+
+
+  ## 📄 Licencia y Disponibilidad Comercial
+
+**Copyright © 2026 Esteban Marchant.** Todos los derechos reservados.
+
+El código fuente de **Retelada** está disponible públicamente exclusivamente para **revisión técnica y demostración de portafolio**. No se permite su reproducción, distribución ni despliegue con fines comerciales sin autorización.
+
+💼 **¿Interesado en adquirir este proyecto o solicitar una licencia comercial?**  
+Este software está disponible para venta o licenciamiento a empresas. Puedes contactarme directamente en: **estebanmarchant16@gmail.com**
+
